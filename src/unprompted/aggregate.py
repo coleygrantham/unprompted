@@ -109,16 +109,16 @@ def brand_week(run: dict) -> list[BrandWeek]:
             hits = sum(
                 1 for e in for_q if any(b["name"] == name for b in e.get("brands", []))
             )
-            steps.append(round(hits / len(for_q), 4))
+            steps.append(_share4(hits, len(for_q)))
 
         out.append(
             BrandWeek(
                 brand=name,
                 named=named,
                 total_runs=total,
-                rotation=round(named / total, 4),
+                rotation=_share4(named, total),
                 first_named=first,
-                first_share=round(first / total, 4),
+                first_share=_share4(first, total),
                 median_position=round(median(positions), 2) if positions else None,
                 cells=cells,
                 steps=steps,
@@ -194,6 +194,12 @@ def comparison_reason(run: dict, previous: dict | None) -> str | None:
         if all(r.get(key) for r in (run, previous)) and run[key] != previous[key]:
             return "The AI that reads the answers changed, so no change is shown."
     return None
+
+
+def _share4(count: int, total: int) -> float:
+    """A share stored to four decimals, halves up, as lib/metrics.ts rounds it.
+    Python's round() took 14/448 (0.03125) to 0.0312 and the site to 0.0313."""
+    return math.floor(count / total * 10_000 + 0.5) / 10_000
 
 
 def _share(count: int, total: int) -> float:
