@@ -1,30 +1,27 @@
 {
-  "at": "2026-12-07T18:01:09+00:00",
+  "at": "2026-12-14T18:51:35+00:00",
   "categories": {
     "ai-coding-assistants": {
-      "minutes": 0.6,
-      "outcome": "failed",
-      "reasons": [
-        "the run raised SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM."
-      ]
+      "dollars": 18.89,
+      "minutes": 18.8,
+      "outcome": "passed",
+      "reasons": []
     },
     "ai-image-generators": {
-      "minutes": 0.1,
-      "outcome": "failed",
-      "reasons": [
-        "the run raised SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM."
-      ]
+      "dollars": 17.4,
+      "minutes": 17.6,
+      "outcome": "passed",
+      "reasons": []
     },
     "ai-writing-tools": {
-      "minutes": 0.1,
-      "outcome": "failed",
-      "reasons": [
-        "the run raised SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM."
-      ]
+      "dollars": 14.66,
+      "minutes": 15.0,
+      "outcome": "passed",
+      "reasons": []
     }
   },
-  "detail": "ai-coding-assistants: failed or refused \u2014 SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nai-image-generators: failed or refused \u2014 SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nai-writing-tools: failed or refused \u2014 SystemExit: codex could not report which model it uses, so this week could not say what that row measured:\ncodex: isolation check was inconclusive; exit 1: FAILED for each.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nERROR: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 2:26 AM.\nCommit and push follow; deployment is not verified.",
-  "exit_code": 2,
-  "run_date": "2026-12-07",
-  "status": "held"
+  "detail": "ai-coding-assistants: passed local publication checks\nai-image-generators: passed local publication checks\nai-writing-tools: passed local publication checks\nCommit and push follow; deployment is not verified.",
+  "exit_code": 0,
+  "run_date": "2026-12-14",
+  "status": "measured"
 }
