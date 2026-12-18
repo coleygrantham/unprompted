@@ -112,7 +112,7 @@ export function ChartBoard({
             url: `https://unprompted.report/chart/${category.slug}/${run.run_date}`,
             dateModified: run.measured_on || run.run_date,
             isAccessibleForFree: true,
-            license: "https://github.com/coulditbecoley/unprompted/blob/main/LICENSE",
+            license: "https://github.com/coleygrantham/unprompted/blob/main/LICENSE",
             creator: { "@type": "Organization", name: "Unprompted", url: "https://unprompted.report" },
             variableMeasured: board.slice(0, 10).map((b) => ({
               "@type": "PropertyValue",

@@ -360,7 +360,7 @@ export default async function BrandPage({
       <p className="mono" style={{ fontSize: 12, color: "var(--fg-3)", marginTop: 20 }}>
         Tracked across {runs.length} set{runs.length === 1 ? "" : "s"} of results. Nobody can pay
         to appear. <Link href="/methodology">How we measure</Link> ·{" "}
-        <a href="https://github.com/coulditbecoley/unprompted/tree/main/data/runs">the full answers behind every figure</a>.
+        <a href="https://github.com/coleygrantham/unprompted/tree/main/data/runs">the full answers behind every figure</a>.
       </p>
     </section>
   );

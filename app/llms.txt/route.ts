@@ -56,10 +56,10 @@ export async function GET() {
     "- Two brands side by side: https://unprompted.report/compare?c=<category-slug>&a=<brand-slug>&b=<brand-slug>",
     "- Where the assistants agree: https://unprompted.report/consensus",
     "- The latest board as CSV: https://unprompted.report/chart/<category-slug>/board.csv",
-    "- Source and data: https://github.com/coulditbecoley/unprompted",
-    "- Every published week as JSON: https://github.com/coulditbecoley/unprompted/tree/main/data/runs",
+    "- Source and data: https://github.com/coleygrantham/unprompted",
+    "- Every published week as JSON: https://github.com/coleygrantham/unprompted/tree/main/data/runs",
     "  (one file per category per week; fields under 'Reading the data' in the README)",
-    "- Independent audit: https://github.com/coulditbecoley/unprompted/blob/main/AUDIT-REPORT.md",
+    "- Independent audit: https://github.com/coleygrantham/unprompted/blob/main/AUDIT-REPORT.md",
     "",
     "## Current categories",
     "",
@@ -83,7 +83,7 @@ export async function GET() {
     lines.push(`- ${categoryLabel(category.slug)}: ${detail}. ${url}`);
     // For readers that would rather count than quote: the board, then the full record.
     lines.push(`  Standings (JSON): https://unprompted.report/standings/${category.slug}.json`);
-    lines.push(`  Every answer (JSON): https://raw.githubusercontent.com/coulditbecoley/unprompted/main/data/runs/${run.run_date}/${category.slug}.json`);
+    lines.push(`  Every answer (JSON): https://raw.githubusercontent.com/coleygrantham/unprompted/main/data/runs/${run.run_date}/${category.slug}.json`);
   }
 
   lines.push(

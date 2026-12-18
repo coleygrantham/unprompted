@@ -241,7 +241,7 @@ export function SiteFooter() {
         <nav className="foot-col" aria-label="Check">
           <p className="label">Check</p>
           <Link href="/methodology">How we measure</Link>
-          <a href="https://github.com/coulditbecoley/unprompted">Code and data</a>
+          <a href="https://github.com/coleygrantham/unprompted">Code and data</a>
           <a href="/feed.xml">RSS feed</a>
           <a href="/llms.txt">Summary for AI tools</a>
         </nav>

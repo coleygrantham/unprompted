@@ -118,7 +118,7 @@ export function Contact() {
         <style>{".contact-polished .contact-form { display: none; }"}</style>
         <p className="subscribe-lead">
           Enable JavaScript to send a message, or{" "}
-          <a href="https://github.com/coulditbecoley/unprompted/issues">report a correction publicly on GitHub</a>.
+          <a href="https://github.com/coleygrantham/unprompted/issues">report a correction publicly on GitHub</a>.
         </p>
       </noscript>
       <form onSubmit={submit} method="post" className="contact-form">

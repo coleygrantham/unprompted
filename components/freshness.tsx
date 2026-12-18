@@ -67,7 +67,7 @@ export function Freshness({
         {when ? `Next update ${when}` : "Updates every Monday"}
       </span>
       <span className="spacer" />
-      <a href="https://github.com/coulditbecoley/unprompted/tree/main/data/runs">
+      <a href="https://github.com/coleygrantham/unprompted/tree/main/data/runs">
         See the full records →
       </a>
     </div>
