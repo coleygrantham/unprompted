@@ -542,7 +542,7 @@ discount as the completed archive.
 
 A reproducible, blinded review packet can be prepared and scored using
 `scripts/review_extractions.py`, as described in
-[READING-REVIEW.md](https://github.com/coulditbecoley/unprompted/blob/main/READING-REVIEW.md).
+[READING-REVIEW.md](https://github.com/coleygrantham/unprompted/blob/main/READING-REVIEW.md).
 It binds labels to exact saved answers and withholds accuracy metrics until all
 sampled answers are reviewed. Human adjudication is still pending. Published
 answers in `data/runs/` allow readers to inspect the evidence behind each count.

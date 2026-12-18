@@ -45,7 +45,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     })),
     chart: `https://unprompted.report/chart/${category.slug}`,
     method: "https://unprompted.report/methodology",
-    raw: `https://raw.githubusercontent.com/coulditbecoley/unprompted/main/data/runs/${run.run_date}/${category.slug}.json`,
+    raw: `https://raw.githubusercontent.com/coleygrantham/unprompted/main/data/runs/${run.run_date}/${category.slug}.json`,
   };
   return Response.json(body, {
     headers: { "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" },

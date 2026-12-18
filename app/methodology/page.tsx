@@ -105,10 +105,10 @@ export default function MethodologyPage() {
       <div className="panel reveal method-source">
         <TrimTop />
         <p style={{ fontSize: 14.5, margin: 0, color: "var(--fg-2)" }}>
-          Found a mistake? <a href="https://github.com/coulditbecoley/unprompted/issues">Open an issue</a>.
+          Found a mistake? <a href="https://github.com/coleygrantham/unprompted/issues">Open an issue</a>.
           Corrections are added as new records. Old ones are never edited. The questions, the
           code and every answer are public in the{" "}
-          <a href="https://github.com/coulditbecoley/unprompted">repository</a>, so anyone can
+          <a href="https://github.com/coleygrantham/unprompted">repository</a>, so anyone can
           run the same steps and check the result.
         </p>
       </div>
@@ -120,7 +120,7 @@ export default function MethodologyPage() {
         </summary>
         <p className="cmp-note">
           This text comes straight from{" "}
-          <a href="https://github.com/coulditbecoley/unprompted/blob/main/METHODOLOGY.md">METHODOLOGY.md</a>{" "}
+          <a href="https://github.com/coleygrantham/unprompted/blob/main/METHODOLOGY.md">METHODOLOGY.md</a>{" "}
           in the public repository. It uses the project&rsquo;s working terms: an engine is an
           assistant, a reading or run is a set of results, and the method version is the
           counting rules.

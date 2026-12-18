@@ -74,7 +74,7 @@ GitHub Actions run 34885102504 succeeded for cc69704, including Python tests and
 web install/typecheck/advisories/tests/build. Deployment 6444427828 reports
 Production success for that same revision. These results do not qualify the
 newer local upgrades. Evidence:
-https://github.com/coulditbecoley/unprompted/actions/runs/34885102504
+https://github.com/coleygrantham/unprompted/actions/runs/34885102504
 
 Browser verification on the reported deployment URL confirmed the September 14
 coding homepage, navigation to the full board, the supporting-answer link's

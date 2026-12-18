@@ -229,7 +229,7 @@ test("admin server component remains readable when a published category is corru
   assert.ok(html.includes(`data/runs/${reading.run_date}/${category}.json`));
   assert.match(html, /Published readings are unavailable/);
   assert.match(html, /Quarantine review is incomplete/);
-  assert.ok(html.includes(`https://github.com/coulditbecoley/unprompted/blob/main/data/held/${heldReading.date}/${heldReading.category}.json`));
+  assert.ok(html.includes(`https://github.com/coleygrantham/unprompted/blob/main/data/held/${heldReading.date}/${heldReading.category}.json`));
   assert.match(html, /PUBLISHED/); // healthy categories remain visible
 });
 
