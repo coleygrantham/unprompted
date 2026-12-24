@@ -84,6 +84,17 @@ def test_cleanup_only_our_resolved_alerts_and_keeps_held_decisions(monkeypatch, 
     assert [a[3] for a in calls if a[1:3] == ['issue', 'close']] == ['1', '2', '3', '4', '8']
 
 
+def test_cleanup_closes_readiness_issues_up_to_the_clean_week_only(monkeypatch, tmp_path):
+    archive(monkeypatch, tmp_path)
+    reading(wd.RUNS, '2026-11-16')
+    issues = [{'number': i, 'title': title} for i, title in enumerate(
+        ['Monday readiness: problems before 2026-11-16', 'Mid-week check: problems before 2026-11-09',
+         'Mid-week check: problems before 2026-11-23', 'Monday readiness: something else 2026-11-16'], 1)]
+    calls = github(monkeypatch, issues)
+    assert wd.close_resolved_issues(date(2026, 11, 16), site_current=True)
+    assert [a[3] for a in calls if a[1:3] == ['issue', 'close']] == ['1', '2']
+
+
 @pytest.mark.parametrize('prefix', ['has not started', 'has not finished', 'did not happen', 'incomplete', 'held, not published'])
 def test_failure_issue_suppresses_same_week_watchdog_alarms(monkeypatch, prefix):
     calls = github(monkeypatch, [{'title': 'Weekly run FAILED: 2026-11-16'}])

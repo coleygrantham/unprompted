@@ -2953,6 +2953,20 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
     on["branch"] = ""
     assert any("on 'detached HEAD', not main" in i for i in rd.house_checks())
     on["branch"] = "main"
+    # Red CI on main (unnoticed from 2026-12-18) is named with its run; green is not.
+    ci_calls = []
+    def red_ci(argv, **k):
+        if argv[:3] == ["gh", "run", "list"]:
+            ci_calls.append(argv)
+            return SimpleNamespace(returncode=0, stdout=f"{on['ci']} https://example.invalid/run/1\n", stderr="")
+        return fake_run(argv, **k)
+    monkeypatch.setattr(rd.subprocess, "run", red_ci)
+    on["ci"] = "failure"
+    assert rd.house_checks() == ["the latest CI run on main did not pass (failure): https://example.invalid/run/1"]
+    on["ci"] = "success"
+    assert rd.house_checks() == []
+    assert "main" in ci_calls[0] and "completed" in ci_calls[0]
+    monkeypatch.setattr(rd.subprocess, "run", fake_run)
     # A local commit publication would refuse, asked through publish.py's own rule.
     on["ahead"] = "a" * 40 + "\n" + "b" * 40
     assert any("2 commit(s) not on origin" in i and "refuses to start" in i for i in rd.house_checks())

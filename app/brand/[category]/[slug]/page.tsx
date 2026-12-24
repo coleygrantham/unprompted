@@ -55,7 +55,7 @@ export async function generateMetadata({
   const row = run ? standings(run).find((s) => s.brand === brand) : null;
 
   const description = row
-      ? `${brand} was named in ${row.named} of ${row.totalRuns} AI answers about ${inSentence(categoryLabel(category))}, measured on ${run!.measured_on || run!.run_date}, and named first in ${Math.round(row.firstShare * 100)}% of them.`
+      ? `${brand} was mentioned in ${row.named} of ${row.totalRuns} AI answers about ${inSentence(categoryLabel(category))}, measured on ${run!.measured_on || run!.run_date}, and named first in ${Math.round(row.firstShare * 100)}% of them.`
       : `Tracking how often AI assistants mention ${brand}.`;
   const url = `/brand/${category}/${slug}`;
   return {

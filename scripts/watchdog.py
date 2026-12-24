@@ -159,7 +159,8 @@ NEXT_STEPS = {
     "ambiguous": "A batch submission's outcome is unknown. Check the provider console for the job, "
         "then reconcile it by hand (RECOVERY-PLAN.md, A5). Paid work stays blocked until then.",
     "unrecognised brand": "New brand names need a decision in `aliases/<category>.yml` "
-        "(canonical, alias or exclude), then `python -m unprompted.reextract`.",
+        "(canonical, alias or exclude), then `python -m unprompted.reextract <date> --category <category> "
+        "--renormalize` (free; without that flag it is a paid re-read).",
     "cited sources on only": "Gemini answered from memory too often. See RECOVERY-PLAN.md step 4 "
         "(Gemini method decision).",
     "engine calls errored": "Too many provider calls failed. Check provider keys and spend limits.",
@@ -176,7 +177,7 @@ def last_reported() -> dict:
 
 ALERT_TITLE = re.compile(
     r"^(Weekly run (?:FAILED|has not started|has not finished|did not happen|incomplete|held for review|held, not published)"
-    r"|Site is not serving the latest week): (\d{4}-\d{2}-\d{2})$"
+    r"|Site is not serving the latest week|(?:Monday readiness|Mid-week check): problems before):? (\d{4}-\d{2}-\d{2})$"
 )
 
 

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { CATEGORY, categoryLabel, latestRun, loadHistory, standings } from "@/lib/data";
 
-export const alt = "Unprompted — what AI recommends when nobody's paying";
+export const alt = "Unprompted: what AI recommends when nobody's paying";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

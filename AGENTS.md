@@ -50,7 +50,7 @@ installer from the main checkout after changing probe budgets). It and the
 free Wednesday 09:00 mid-week and Monday 12:00 pre-run checks
 (`readiness.py --free`, no provider calls) also check GitHub sign-in, push access, free disk, the age of the
 backup and sync status files, an unpushed week, an undelivered alert and
-whether the GitHub watchdog is still enabled.
+whether the GitHub watchdog is still enabled, plus the latest CI result on main.
 
 **Unattended safety nets.** The launcher sets the `UNPROMPTED_HEARTBEAT`
 repository variable at start and at every exit after it; `watchdog.yml`

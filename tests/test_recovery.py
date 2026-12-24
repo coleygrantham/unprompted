@@ -271,6 +271,20 @@ def test_category_refusal_preserves_other_categories(monkeypatch, tmp_path):
     monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "held", "--exit-code", "2", "--summary-file", str(summary_file), "--no-issue"])
     assert notify.main() == 0
     assert json.loads(notify.STATUS_FILE.read_text())["detail"] == detail
+    assert json.loads(notify.STATUS_FILE.read_text())["status"] == "held"
+    # Nothing held means nothing to review: the alert says failed (2026-12-07),
+    # while the committed status file is still written, as held.
+    alerts = []
+    monkeypatch.setattr(notify, "open_issue", lambda status, *args: alerts.append(status) or True)
+    monkeypatch.setattr(run.sys, "argv", [a for a in run.sys.argv if a != "--no-issue"])
+    assert notify.main() == 0
+    summary = json.loads(summary_file.read_text())
+    summary["categories"]["gamma"]["outcome"] = "failed"
+    summary_file.write_text(json.dumps(summary))
+    notify.STATUS_FILE.unlink()
+    assert notify.main() == 0
+    assert alerts == ["held", "failed"]
+    assert json.loads(notify.STATUS_FILE.read_text())["status"] == "held"
 
 
 def test_batch_resume_binds_input_and_keeps_invalid_output_usage(tmp_path, monkeypatch):

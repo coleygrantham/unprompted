@@ -51,7 +51,7 @@ export function generateMetadata(): Metadata {
   return {
     description,
     alternates: { canonical: "/" },
-    openGraph: { type: "website", siteName: "Unprompted", title: "Unprompted — what AI recommends when nobody's paying", description },
+    openGraph: { type: "website", siteName: "Unprompted", title: "Unprompted: what AI recommends when nobody's paying", description },
   };
 }
 

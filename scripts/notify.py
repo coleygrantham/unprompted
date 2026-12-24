@@ -202,12 +202,18 @@ def main() -> int:
         print(f"  could not write the status file: {exc}", file=sys.stderr)
 
     if args.status in NEEDS_A_HUMAN and not args.no_issue:
-        delivered = open_issue(args.status, args.detail, args.exit_code, summary)
+        # Exit 2 covers held, failed and refused alike. With nothing held there is
+        # nothing to review, and an issue titled "held" could never be matched to
+        # a held reading and closed (2026-12-07). Only the alert changes: the
+        # status file keeps "held", because "failed" is written elsewhere.
+        outcomes = {c.get("outcome") for c in ((summary or {}).get("categories") or {}).values()}
+        alert = "failed" if args.status == "held" and outcomes and "held" not in outcomes else args.status
+        delivered = open_issue(alert, args.detail, args.exit_code, summary)
         # An alert nobody received is itself a failure, recorded where the
         # mid-week check and the heartbeat read it. Exit 3 tells the launcher;
         # the launcher never lets it stop publication.
         record_status(REPO / ".unprompted" / "status", "alert", delivered,
-                      "" if delivered else "the GitHub issue could not be opened", alert_status=args.status)
+                      "" if delivered else "the GitHub issue could not be opened", alert_status=alert)
         if not delivered:
             return 3
 

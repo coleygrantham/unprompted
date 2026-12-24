@@ -83,7 +83,7 @@ export function ShareRow({ headline, url = "https://unprompted.report" }: { head
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`${headline} — ${url}`);
+      await navigator.clipboard.writeText(`${headline} ${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {

@@ -27,7 +27,7 @@ export default function MethodologyPage() {
   const introAt = body.indexOf("Unprompted measures");
   const content = (introAt > 0 ? body.slice(introAt) : body).replace(
     "A brand that was named last week and not once this week",
-    "A brand that was named in the previous measurement and not once in the latest measurement",
+    "A brand that was mentioned in the previous results and not once in the latest results",
   );
   const versions = CATEGORIES.map(category => {
     const bank = loadYaml(fs.readFileSync(path.join(REPO_ROOT, "questions", `${category.slug}.yml`), "utf-8")) as { method_version: number };
