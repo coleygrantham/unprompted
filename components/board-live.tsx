@@ -165,7 +165,7 @@ export function LiveBoard({
           </button>
         )}
       </div>
-      {picked !== null && <details open className="question-evidence panel"><summary>Who was named for &ldquo;{questions[picked]}&rdquo;</summary>
+      {picked !== null && <details open className="question-evidence panel"><summary>Who was mentioned for &ldquo;{questions[picked]}&rdquo;</summary>
         <dl className="audience-rows">{[...rows].sort((a, b) => (b.standing.stepNamed[picked] ?? 0) - (a.standing.stepNamed[picked] ?? 0)).filter(row => (row.standing.stepNamed[picked] ?? 0) > 0).map(row => <div key={row.standing.brand}><dt>{row.standing.brand}</dt><dd><span className="meter" aria-hidden="true"><i style={{ "--v": (row.standing.stepNamed[picked] ?? 0) / Math.max(1, denominators[picked] ?? 0) } as React.CSSProperties} /></span>{row.standing.stepNamed[picked] ?? 0}/{denominators[picked] ?? 0}</dd></div>)}</dl>
         {evidenceUrl && <a className="btn btn-sm" href={evidenceUrl}>Read the original answers <span className="arr" aria-hidden="true">→</span></a>}
       </details>}
@@ -190,7 +190,7 @@ export function LiveBoard({
                   </i>
                 </>
               ) : (
-                <i>nobody named</i>
+                <i>nobody mentioned</i>
               )}
             </span>
           </>

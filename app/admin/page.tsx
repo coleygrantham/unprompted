@@ -373,7 +373,7 @@ async function Dashboard(selected: string | undefined) {
           </table>
         </div>
         <p style={{ fontSize: 12.5, color: "var(--fg-3)" }}>
-          Latest {weeks.length} dates in readable archives or the latest report. Earlier failures replaced by a later report may be absent. ?No record? does not prove a run was skipped.
+          Latest {weeks.length} dates in readable archives or the latest report. Earlier failures replaced by a later report may be absent. &ldquo;No record&rdquo; does not prove a run was skipped.
         </p>
       </section>
       <h2 className="zone" id="operations-heading">Operations</h2>
@@ -445,7 +445,7 @@ async function Dashboard(selected: string | undefined) {
           </div>
 
           <p style={{ fontSize: 12.5, color: "var(--fg-3)", marginTop: 12 }}>
-            These checks inspect the web host?s environment and installed files only.
+            These checks inspect the web host&rsquo;s environment and installed files only.
             They do not verify credentials, model access or the run machine. Recorded
             readings identify the extractor that actually ran.
           </p>

@@ -10,7 +10,7 @@ import { KNOWN_CLIS } from "@/lib/providers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const REPO_OWNER = "coulditbecoley";
+const REPO_OWNER = "coleygrantham";
 const REPO_NAME = "unprompted";
 
 /** Only these two files are writable, and only at these exact paths. */

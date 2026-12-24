@@ -159,7 +159,8 @@ NEXT_STEPS = {
     "ambiguous": "A batch submission's outcome is unknown. Check the provider console for the job, "
         "then reconcile it by hand (RECOVERY-PLAN.md, A5). Paid work stays blocked until then.",
     "unrecognised brand": "New brand names need a decision in `aliases/<category>.yml` "
-        "(canonical, alias or exclude), then `python -m unprompted.reextract`.",
+        "(canonical, alias or exclude), then `python -m unprompted.reextract <date> --category <category> "
+        "--renormalize` (free; without that flag it is a paid re-read).",
     "cited sources on only": "Gemini answered from memory too often. See RECOVERY-PLAN.md step 4 "
         "(Gemini method decision).",
     "engine calls errored": "Too many provider calls failed. Check provider keys and spend limits.",
@@ -176,7 +177,7 @@ def last_reported() -> dict:
 
 ALERT_TITLE = re.compile(
     r"^(Weekly run (?:FAILED|has not started|has not finished|did not happen|incomplete|held for review|held, not published)"
-    r"|Site is not serving the latest week): (\d{4}-\d{2}-\d{2})$"
+    r"(?=:)|Site is not serving the latest week(?=:)|(?:Monday readiness|Mid-week check): problems before(?= )):? (\d{4}-\d{2}-\d{2})$"
 )
 
 
@@ -205,6 +206,9 @@ def close_resolved_issues(monday: date, *, site_current: bool) -> bool:
                     if not held or any(not measured_in(RUNS, week, c) for c in held):
                         continue
                     reason = f"Closed automatically: all held categories for week {week} now have published readings."
+                elif match[1].endswith("problems before"):
+                    reason = (f"Closed automatically: the week it warned about is over and week {monday} is published. "
+                              "This does not mean every listed problem is fixed; the next check opens a new issue for any that remain.")
                 else:
                     reason = (f"Closed automatically: week {monday} is published in the archive."
                               if day == monday else
@@ -219,6 +223,15 @@ def close_resolved_issues(monday: date, *, site_current: bool) -> bool:
         return False
 
 
+# The run's own alerts (scripts/notify.py) that already say what a Tuesday alarm
+# would. Not for "has not finished": those alerts go out before publication, so
+# a run that died after one still needs its own alarm.
+SAID_BY_THE_RUN = {
+    "Weekly run did not happen": "Weekly run incomplete",
+    "Weekly run held, not published": "Weekly run held for review",
+}
+
+
 def open_issue(title: str, body: str) -> bool:
     """True once this alarm is delivered or covered by an existing issue."""
     try:
@@ -227,14 +240,15 @@ def open_issue(title: str, body: str) -> bool:
             "Weekly run has not started", "Weekly run has not finished",
             "Weekly run did not happen", "Weekly run incomplete", "Weekly run held, not published",
         }:
-            failed = f"Weekly run FAILED: {match[2]}"
-            found = subprocess.run(
-                ["gh", "issue", "list", "--state", "open", "--search", failed, "--json", "title"],
-                cwd=REPO, capture_output=True, text=True, timeout=60, check=True,
-            )
-            if any(row.get("title") == failed for row in json.loads(found.stdout or "[]")):
-                print(f"  already covered by {failed}", file=sys.stderr)
-                return True
+            for name in filter(None, ("Weekly run FAILED", SAID_BY_THE_RUN.get(match[1]))):
+                covering = f"{name}: {match[2]}"
+                found = subprocess.run(
+                    ["gh", "issue", "list", "--state", "open", "--search", covering, "--json", "title"],
+                    cwd=REPO, capture_output=True, text=True, timeout=60, check=True,
+                )
+                if any(row.get("title") == covering for row in json.loads(found.stdout or "[]")):
+                    print(f"  already covered by {covering}", file=sys.stderr)
+                    return True
         existing = subprocess.run(
             ["gh", "issue", "list", "--state", "open", "--search", title, "--json", "title"],
             capture_output=True,
@@ -320,13 +334,24 @@ def heartbeat_alarm(mode: str, heartbeat: str, now: datetime) -> tuple[str, str]
     return title, body
 
 
+def measured_then_filed(path: Path) -> tuple[str, str]:
+    """The site's order (loadHistory in lib/data.ts): by the day measured, then
+    the day filed. A re-check of an older week is filed later but is not newer."""
+    try:
+        measured = json.loads(path.read_text(encoding="utf-8")).get("measured_on")
+    except (OSError, ValueError, AttributeError):
+        measured = None
+    return str(measured or path.parent.name), path.parent.name
+
+
 def stale_site(categories: list[str]) -> list[str]:
     """Categories whose newest archived reading the live site is not serving yet."""
     lines = []
     for category in categories:
-        readings = sorted(d.name for d in RUNS.iterdir() if (d / f"{category}.json").exists()) if RUNS.exists() else []
-        if not readings:
+        paths = list(RUNS.glob(f"*/{category}.json")) if RUNS.exists() else []
+        if not paths:
             continue
+        newest = max(paths, key=measured_then_filed).parent.name
         try:
             with urllib.request.urlopen(f"{SITE}/standings/{category}.json", timeout=30) as response:
                 served = json.loads(response.read()).get("reading")
@@ -334,8 +359,8 @@ def stale_site(categories: list[str]) -> list[str]:
             print(f"  could not read the live {category} standings: {exc}", file=sys.stderr)
             lines.append(f"`{category}`: live standings could not be verified")
             continue
-        if served != readings[-1]:
-            lines.append(f"`{category}`: the site serves reading `{str(served)[:10]}`, the archive's newest is `{readings[-1]}`")
+        if served != newest:
+            lines.append(f"`{category}`: the site serves reading `{str(served)[:10]}`, the archive's newest is `{newest}`")
     return lines
 
 

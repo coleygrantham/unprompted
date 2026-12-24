@@ -44,7 +44,7 @@ export async function AdminAnalytics({ current, previous }: { current: Totals; p
     <details className="analytics-details"><summary>Crawler and automated-request diagnostics</summary>
       <p>Last seven complete days. User agents are self-declared. A request proves neither that content was used in training nor that an assistant cited it. Missing paths may be scanners, broken links or mistakes.</p>
       <Rows rows={current.agents} empty="No declared automation recorded." />
-      <h3>Requested paths</h3><Rows rows={current.agentPaths.map(([pair, n]) => [pair.replace("\u0000", " ? "), n])} empty="No automated requests recorded." />
+      <h3>Requested paths</h3><Rows rows={current.agentPaths.map(([pair, n]) => [pair.replace("\u0000", ": "), n])} empty="No automated requests recorded." />
       <h3>Unrecognized paths</h3><Rows rows={current.missing} empty="No unrecognized paths recorded." />
       <h3>First and last recorded request</h3><p>Lifetime timestamps; these do not measure return frequency.</p>
       <ul>{seen.map(s => <li key={s.agent}>{s.agent}: {timestamp(s.first)} – {timestamp(s.last)}</li>)}</ul>

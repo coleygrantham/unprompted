@@ -105,7 +105,8 @@ def qualify(monday: str, paid: bool = True) -> tuple[dict | None, str]:
 
 # How stale each job's last success may be before someone is told. Daily jobs
 # get two days, so one missed day (PC off) is not an alarm but two are.
-STALE_HOURS = {"sync_vault": 50, "sync_analytics": 50, "backup": 50}
+# The restore check runs on Sundays only: one failure is named by Monday noon.
+STALE_HOURS = {"sync_vault": 50, "sync_analytics": 50, "backup": 50, "backup_restore": 192}
 MIN_FREE_GIB = 10
 
 
@@ -115,7 +116,8 @@ def house_checks() -> list[str]:
     Each one is a way a week was, or could be, lost without any engine failing:
     a checkout left off main, a local commit publication would refuse, an expired GitHub sign-in (no push, no issues), a nearly full disk, a backup
     or analytics export that quietly stopped, a week still waiting to be pushed,
-    an alert nobody received, or the off-host watchdog disabled by GitHub.
+    an alert nobody received, the off-host watchdog disabled by GitHub, or CI
+    failing on main, which nothing else reports.
     """
     issues = []
 
@@ -175,6 +177,12 @@ def house_checks() -> list[str]:
     if state is None or state.returncode != 0 or state.stdout.strip() != "active":
         issues.append("the GitHub watchdog workflow is not active (GitHub disables schedules after 60 quiet days); "
                       "re-enable it in the Actions tab")
+    ci = run(["gh", "run", "list", "--workflow", "ci.yml", "--branch", "main", "--event", "push", "--status", "completed",
+              "--limit", "1", "--json", "conclusion,url", "--jq", '.[0] | .conclusion + " " + .url'], 60)
+    conclusion, _, url = (ci.stdout.strip() if ci and ci.returncode == 0 else "").partition(" ")
+    if conclusion != "success":
+        issues.append(f"the latest CI run on main did not pass ({conclusion}): {url}" if conclusion else
+                      "the latest CI result on main could not be read")
     return issues
 
 

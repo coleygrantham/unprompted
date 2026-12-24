@@ -2930,13 +2930,17 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
     monkeypatch.setattr(rd, "REPO", tmp_path)
     status = tmp_path / ".unprompted" / "status"
     ok = SimpleNamespace(returncode=0, stdout="active", stderr="")
-    on = {"branch": "main", "ahead": ""}  # never the real checkout's branch or commits
+    on = {"branch": "main", "ahead": "", "ci": "success https://example.invalid/run/1\n"}  # never the real checkout's branch or commits
 
     def fake_run(argv, **k):
         if argv[:2] == ["git", "branch"]:
             return SimpleNamespace(returncode=0, stdout=on["branch"], stderr="")
         if "rev-list" in argv:
             return SimpleNamespace(returncode=0, stdout=on["ahead"], stderr="")
+        if argv[:3] == ["gh", "run", "list"]:
+            assert argv[argv.index("--branch") + 1] == "main" and "completed" in argv and "ci.yml" in argv
+            assert argv[argv.index("--event") + 1] == "push" and argv[argv.index("--limit") + 1] == "1"
+            return SimpleNamespace(returncode=0, stdout=on["ci"], stderr="")
         return ok
     monkeypatch.setattr(rd.subprocess, "run", fake_run)
     monkeypatch.setattr(rd.shutil, "disk_usage", lambda p: SimpleNamespace(free=50 * 2**30))
@@ -2953,6 +2957,14 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
     on["branch"] = ""
     assert any("on 'detached HEAD', not main" in i for i in rd.house_checks())
     on["branch"] = "main"
+    # Red CI on main (unnoticed from 2026-12-18) is named with its run; green is not.
+    green = on["ci"]
+    for word in ("failure", "cancelled"):
+        on["ci"] = green.replace("success", word)
+        assert rd.house_checks() == [f"the latest CI run on main did not pass ({word}): https://example.invalid/run/1"]
+    on["ci"] = ""  # an unknown result is not a green one
+    assert rd.house_checks() == ["the latest CI result on main could not be read"]
+    on["ci"] = green
     # A local commit publication would refuse, asked through publish.py's own rule.
     on["ahead"] = "a" * 40 + "\n" + "b" * 40
     assert any("2 commit(s) not on origin" in i and "refuses to start" in i for i in rd.house_checks())
@@ -2961,12 +2973,13 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
     monkeypatch.setattr(rd.subprocess, "run", lambda argv, **k: bad)
     monkeypatch.setattr(rd.shutil, "disk_usage", lambda p: SimpleNamespace(free=3 * 2**30))
     (status / "backup.json").write_text(json.dumps({"last_success": "2026-01-01T00:00:00Z", "error": "E: missing"}))
+    (status / "backup_restore.json").write_text(json.dumps({"last_success": "2026-01-01T00:00:00Z", "error": "corrupt object"}))
     (status / "sync_analytics.json").unlink()
     record_status(status, "alert", False, "x", alert_status="failed")
     (tmp_path / ".unprompted" / "publish-intent.json").write_text(json.dumps({"state": "committed", "commit": "a" * 40}))
     found = " | ".join(rd.house_checks())
-    for text in ("not signed in", "not main", "could not fetch origin", "push --dry-run", "GiB free", "backup last succeeded", "E: missing",
-                 "sync_analytics has never recorded", "not pushed yet", "could not be delivered", "watchdog"):
+    for text in ("not signed in", "not main", "could not fetch origin", "push --dry-run", "GiB free", "backup last succeeded", "E: missing", "backup_restore last succeeded", "corrupt object",
+                 "sync_analytics has never recorded", "not pushed yet", "could not be delivered", "watchdog", "CI result"):
         assert text in found, text
 
 

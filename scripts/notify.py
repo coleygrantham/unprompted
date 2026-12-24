@@ -44,6 +44,7 @@ HEADLINE = {
     "published": "published",
     "held": "held for review",
     "failed": "FAILED",
+    "incomplete": "incomplete",
 }
 
 
@@ -128,7 +129,9 @@ def alias_steps(summary: dict | None) -> list[str]:
 
 def open_issue(status: str, detail: str, exit_code: int, summary: dict | None = None) -> bool:
     """The half that reaches a phone. True once an issue for this exists."""
-    day = datetime.now(timezone.utc).date().isoformat()
+    # The week's own date: a run finishing after 19:00 New York is already
+    # tomorrow in UTC, and the watchdog looks for the Monday.
+    day = str((summary or {}).get("run_date") or datetime.now().date().isoformat())
     title = f"Weekly run {HEADLINE.get(status, status)}: {day}"
 
     if existing_issue(title):
@@ -202,12 +205,20 @@ def main() -> int:
         print(f"  could not write the status file: {exc}", file=sys.stderr)
 
     if args.status in NEEDS_A_HUMAN and not args.no_issue:
-        delivered = open_issue(args.status, args.detail, args.exit_code, summary)
+        # Exit 2 covers held, failed and refused alike. With nothing held there is
+        # nothing to review, and an issue titled "held" could never be matched to
+        # a held reading and closed (2026-12-07). Not "failed": publication runs
+        # next, and its own FAILED alert would be taken for a duplicate of this.
+        categories = (summary or {}).get("categories")
+        outcomes = {c.get("outcome") for c in (categories.values() if isinstance(categories, dict) else ())
+                    if isinstance(c, dict)}
+        alert = "incomplete" if args.status == "held" and outcomes and "held" not in outcomes else args.status
+        delivered = open_issue(alert, args.detail, args.exit_code, summary)
         # An alert nobody received is itself a failure, recorded where the
         # mid-week check and the heartbeat read it. Exit 3 tells the launcher;
         # the launcher never lets it stop publication.
         record_status(REPO / ".unprompted" / "status", "alert", delivered,
-                      "" if delivered else "the GitHub issue could not be opened", alert_status=args.status)
+                      "" if delivered else "the GitHub issue could not be opened", alert_status=alert)
         if not delivered:
             return 3
 

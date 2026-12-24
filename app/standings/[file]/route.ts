@@ -32,7 +32,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     engines: run.engines,
     answered_runs: board[0]?.totalRuns ?? 0,
     how_to_quote:
-      "Shares are of answered runs (errors and refusals excluded). Quote a share with its denominator; " +
+      "Shares are of answers received (failed or declined answers left out). Quote a share with its denominator; " +
       "a brand named first more often has not been rated better.",
     brands: board.map((b, i) => ({
       rank: i + 1,

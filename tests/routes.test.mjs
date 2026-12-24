@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire, registerHooks } from "node:module";
 import { existsSync } from "node:fs";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,7 +42,7 @@ globalThis.fetch = async (url, init = {}) => {
     return Response.json(commands.map(c => String(c[0]).toLowerCase() === failing ? { error: "ERR simulated" }
       : { result: String(c[0]).toLowerCase() === "hgetall" ? [] : String(c[0]).toLowerCase() === "get" ? shed : 1 }));
   }
-  if (address.startsWith("https://api.github.com/repos/coulditbecoley/unprompted/contents/")) {
+  if (address.startsWith("https://api.github.com/repos/coleygrantham/unprompted/contents/")) {
     calls.push([init.method ?? "GET", address]);
     if (init.method === "PUT") {
       const body = JSON.parse(init.body);
@@ -1071,7 +1072,7 @@ test("llms.txt names every category's published method version", async () => {
     const run = latestRun(category.slug);
     const line = text.split("\n").find(l => l.startsWith(`- ${category.label}:`));
     assert.ok(line, category.slug);
-    assert.match(line, new RegExp(`method v${run.method_version}\\.`));
+    assert.match(line, new RegExp(`counting rules version ${run.method_version}\\.`));
   }
 });
 
@@ -1106,4 +1107,18 @@ test("methodology table reads current banks and latest published readings separa
     const row = `<tr><td>${category.label}</td><td>v${bank.method_version}</td><td>v${run.method_version}</td><td>${run.measured_on || run.run_date}</td><td>${run.run_date}</td></tr>`;
     assert.ok(table.includes(row), category.slug);
   }
+});
+
+test("no tracked file names the abandoned GitHub account", () => {
+  // The old name redirects only until somebody else registers it, and the
+  // admin route sends a write token to whatever repository path it names.
+  const old = ["couldit", "becoley"].join("");
+  const found = spawnSync("git", ["grep", "-il", old], { cwd: fileURLToPath(root), encoding: "utf8" });
+  assert.equal(found.status, 1, found.stdout || found.stderr); // 1 is "no match"
+});
+
+test("a click label with nothing usable in it is dropped, not counted as a view", async () => {
+  calls.length = 0;
+  assert.equal((await track(request("/api/track", { path: "/", event: "!!!" }))).status, 204);
+  assert.deepEqual(calls.filter(c => ["hincrby", "xadd"].includes(String(c[0]).toLowerCase())), []);
 });

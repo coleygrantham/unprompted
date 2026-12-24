@@ -84,7 +84,7 @@ export function SequencerRow({
       <span
         className="seq-cells"
         role="cell"
-        aria-label={`Named in ${standing.named} of ${standing.totalRuns} answers, across ${standing.steps.length} questions`}
+        aria-label={`Mentioned in ${standing.named} of ${standing.totalRuns} answers, across ${standing.steps.length} questions`}
         data-focus={activeStep !== null}
         onMouseMove={
           onStep &&
@@ -442,7 +442,7 @@ export function LeaderBars({
           <div
             className="lb-bars"
             role="img"
-            aria-label={`${r.brand}: named in ${Math.round(r.rotation * 100)}% of answers, named first in ${Math.round(r.firstShare * 100)}%.`}
+            aria-label={`${r.brand}: mentioned in ${Math.round(r.rotation * 100)}% of answers, named first in ${Math.round(r.firstShare * 100)}%.`}
           >
             <span className="lb-bar">
               <span className="meter" data-tone="soft">

@@ -12,8 +12,8 @@ export default function Image() {
   return shareCard({
     label: `Questions / Unfiltered default view / ${categoryLabel(DEFAULT_CATEGORY)}`,
     headline: run ? `${answers} answers to inspect.` : "Read the questions behind the chart.",
-    detail: "Original answers and source links. Errors and refusals excluded from this count.",
-    stats: run ? [["Questions in reading", String(Object.keys(loadQuestionText(DEFAULT_CATEGORY, run)).length)], ["Recorded attempts", String(run.extractions.length)], ["Assistants", String(run.engines.length)]] : [],
-    footer: run ? `Measured ${run.measured_on || run.run_date} / Reading ${run.run_date}` : "No published answers yet",
+    detail: "Original answers and source links. Failed or declined answers are not counted.",
+    stats: run ? [["Questions", String(Object.keys(loadQuestionText(DEFAULT_CATEGORY, run)).length)], ["Times asked", String(run.extractions.length)], ["Assistants", String(run.engines.length)]] : [],
+    footer: run ? `Measured ${run.measured_on || run.run_date} / Published ${run.run_date}` : "No published answers yet",
   });
 }

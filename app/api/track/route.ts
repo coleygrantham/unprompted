@@ -148,7 +148,7 @@ export async function POST(request: Request) {
   // missing.
   const event =
     rawEvent && EVENT_PREFIXES.some((p) => rawEvent.startsWith(p)) ? rawEvent : null;
-  if (rawEvent && !event) return new NextResponse(null, { status: 204 });
+  if (rawEvent !== null && !event) return new NextResponse(null, { status: 204 });
 
   await record({
     path,

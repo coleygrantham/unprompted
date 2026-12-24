@@ -64,17 +64,17 @@ export function GET() {
         .slice(0, 8)
         .map(
           (b, n) =>
-            `<li>${n + 1}. <strong>${esc(b.brand)}</strong> — named in ${b.named} of ${b.totalRuns} answers, first in ${Math.round(b.firstShare * 100)}%</li>`,
+            `<li>${n + 1}. <strong>${esc(b.brand)}</strong>: mentioned in ${b.named} of ${b.totalRuns} answers, named first in ${Math.round(b.firstShare * 100)}%</li>`,
         )
         .join("");
 
       const body = [
-        run.source_run ? `<p>Re-read on ${esc(run.run_date)}; originally measured ${esc(measured)}.</p>` : "",
-        `<p>${esc(label)}. Each question asked ${run.runs_per_question} times of ${run.engines.length} AI assistant${run.engines.length === 1 ? "" : "s"} (${esc(run.engines.map((e) => names.get(e) ?? e).join(", "))}), method v${run.method_version}.</p>`,
+        run.source_run ? `<p>Re-checked on ${esc(run.run_date)}; originally measured ${esc(measured)}.</p>` : "",
+        `<p>${esc(label)}. Each question asked ${run.runs_per_question} times of ${run.engines.length} AI assistant${run.engines.length === 1 ? "" : "s"} (${esc(run.engines.map((e) => names.get(e) ?? e).join(", "))}), counting rules version ${run.method_version}.</p>`,
         `<ol>${rows}</ol>`,
-        `<p>${esc(comparisonNote ?? `Compared with the measurement from ${baselineDate}.`)}</p>`,
+        `<p>${esc(comparisonNote ?? `Compared with the results from ${baselineDate}.`)}</p>`,
         snub
-          ? `<p><strong>The Snub:</strong> ${esc(snub.brand)} — ${snub.isDropout ? `named on ${esc(baselineDate!)}, not named in this measurement` : `down ${Math.abs(snub.rotationDelta)} points since ${esc(baselineDate!)}`}.</p>`
+          ? `<p><strong>Biggest drop:</strong> ${esc(snub.brand)}, ${snub.isDropout ? `mentioned on ${esc(baselineDate!)}, not mentioned at all this time` : `mentioned ${Math.abs(snub.rotationDelta)} percentage points less often than on ${esc(baselineDate!)}`}.</p>`
           : "",
         `<p><a href="${SITE}/chart/${run.category}/${run.run_date}">See the full board</a> · <a href="https://github.com/coleygrantham/unprompted/tree/main/data/runs">see the full records</a></p>`,
       ].join("");
@@ -92,7 +92,7 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Unprompted</title>
-  <subtitle>What AI recommends when nobody's paying. A weekly chart of which brands AI assistants actually name.</subtitle>
+  <subtitle>What AI recommends when nobody's paying. A weekly chart of which brands AI assistants actually mention.</subtitle>
   <link href="${SITE}/feed.xml" rel="self"/>
   <link href="${SITE}"/>
   <id>${SITE}/</id>

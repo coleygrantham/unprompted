@@ -84,11 +84,51 @@ def test_cleanup_only_our_resolved_alerts_and_keeps_held_decisions(monkeypatch, 
     assert [a[3] for a in calls if a[1:3] == ['issue', 'close']] == ['1', '2', '3', '4', '8']
 
 
+def test_cleanup_closes_readiness_issues_up_to_the_clean_week_only(monkeypatch, tmp_path):
+    archive(monkeypatch, tmp_path)
+    reading(wd.RUNS, '2026-11-16')
+    issues = [{'number': i, 'title': title} for i, title in enumerate(
+        ['Monday readiness: problems before 2026-11-16', 'Mid-week check: problems before 2026-11-09',
+         'Mid-week check: problems before 2026-11-23', 'Monday readiness: something else 2026-11-16',
+         'Monday readiness: 2026-11-16', 'Mid-week check: problems before: 2026-11-16', 'Weekly run FAILED 2026-11-16',
+         'Weekly run FAILED: problems before 2026-11-16'], 1)]
+    calls = github(monkeypatch, issues)
+    assert wd.close_resolved_issues(date(2026, 11, 16), site_current=True)
+    closed = [a for a in calls if a[1:3] == ['issue', 'close']]
+    assert [a[3] for a in closed] == ['1', '2']
+    assert all('does not mean every listed problem is fixed' in a[-1] for a in closed)
+
+
+def test_a_recheck_of_an_older_week_does_not_make_the_site_look_stale(monkeypatch, tmp_path):
+    archive(monkeypatch, tmp_path)
+    reading(wd.RUNS, '2026-12-21')
+    reading(wd.RUNS, '2026-12-22', measured_on='2026-12-14')
+    served = {'reading': '2026-12-21'}
+    class Response:
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *a: None
+        read = lambda self: json.dumps(served).encode()
+    monkeypatch.setattr(wd.urllib.request, 'urlopen', lambda *a, **k: Response())
+    assert wd.stale_site(['alpha']) == []
+    served['reading'] = '2026-12-22'
+    assert len(wd.stale_site(['alpha'])) == 1
+
+
 @pytest.mark.parametrize('prefix', ['has not started', 'has not finished', 'did not happen', 'incomplete', 'held, not published'])
 def test_failure_issue_suppresses_same_week_watchdog_alarms(monkeypatch, prefix):
     calls = github(monkeypatch, [{'title': 'Weekly run FAILED: 2026-11-16'}])
     wd.open_issue(f'Weekly run {prefix}: 2026-11-16', 'offline')
     assert not any(a[1:3] == ['issue', 'create'] for a in calls)
+
+
+@pytest.mark.parametrize('said, prefix, opened', [
+    ('incomplete', 'did not happen', 0), ('held for review', 'held, not published', 0),
+    # Sent before publication, so they do not cover a run that died afterwards.
+    ('incomplete', 'has not finished', 1), ('held for review', 'incomplete', 1)])
+def test_the_runs_own_alert_covers_the_same_tuesday_alarm_only(monkeypatch, said, prefix, opened):
+    calls = github(monkeypatch, [{'title': f'Weekly run {said}: 2026-11-16'}])
+    assert wd.open_issue(f'Weekly run {prefix}: 2026-11-16', 'offline')
+    assert sum(a[1:3] == ['issue', 'create'] for a in calls) == opened
 
 
 def test_issue_dedup_is_exact_and_other_week_failure_does_not_suppress(monkeypatch):

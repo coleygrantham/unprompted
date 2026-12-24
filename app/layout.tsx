@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://unprompted.report"),
   title: {
-    default: "Unprompted — what AI recommends when nobody's paying",
+    default: "Unprompted: what AI recommends when nobody's paying",
     template: "%s · Unprompted",
   },
   description:
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Unprompted",
-    title: "Unprompted — what AI recommends when nobody's paying",
+    title: "Unprompted: what AI recommends when nobody's paying",
     description:
       "Which brands do AI assistants actually mention? Checked weekly. Every question is asked five times, and every answer is public.",
   },
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link
           rel="alternate"
           type="application/atom+xml"
-          title="Unprompted — weekly chart"
+          title="Unprompted: weekly chart"
           href="/feed.xml"
         />
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH }} />
