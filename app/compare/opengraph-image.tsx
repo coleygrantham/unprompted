@@ -12,8 +12,8 @@ export default function Image() {
   return shareCard({
     label: `Compare / Default view / ${categoryLabel(DEFAULT_CATEGORY)}`,
     headline: pair.length === 2 ? `${pair[0].brand} vs ${pair[1].brand}` : "Compare brands in AI answers.",
-    detail: pair.length === 2 ? `Named first, out of ${pair[0].totalRuns} answers. Errors and refusals excluded.` : "Not enough published brands to compare yet.",
+    detail: pair.length === 2 ? `Named first, out of ${pair[0].totalRuns} answers. Failed or declined answers left out.` : "Not enough published brands to compare yet.",
     stats: pair.map(b => [b.brand, `${Math.round(b.firstShare * 100)}% named first`]),
-    footer: run ? `Measured ${run.measured_on || run.run_date} / Reading ${run.run_date}` : "No published reading yet",
+    footer: run ? `Measured ${run.measured_on || run.run_date} / Published ${run.run_date}` : "No published results yet",
   });
 }

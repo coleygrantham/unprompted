@@ -37,7 +37,7 @@ export function boardCard(category: string, date?: string, brand?: string) {
   const stats: Array<[string, string]> = focus
     ? [
         ["BOARD POSITION", `#${rank + 1} of ${full.length}`],
-        ["NAMED IN", `${focus.named}/${focus.totalRuns}`],
+        ["MENTIONED IN", `${focus.named}/${focus.totalRuns}`],
         ["NAMED FIRST", `${Math.round(focus.firstShare * 100)}%`],
       ]
     : brand

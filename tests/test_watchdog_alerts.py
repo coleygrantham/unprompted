@@ -89,10 +89,29 @@ def test_cleanup_closes_readiness_issues_up_to_the_clean_week_only(monkeypatch, 
     reading(wd.RUNS, '2026-11-16')
     issues = [{'number': i, 'title': title} for i, title in enumerate(
         ['Monday readiness: problems before 2026-11-16', 'Mid-week check: problems before 2026-11-09',
-         'Mid-week check: problems before 2026-11-23', 'Monday readiness: something else 2026-11-16'], 1)]
+         'Mid-week check: problems before 2026-11-23', 'Monday readiness: something else 2026-11-16',
+         'Monday readiness: 2026-11-16', 'Mid-week check: problems before: 2026-11-16', 'Weekly run FAILED 2026-11-16',
+         'Weekly run FAILED: problems before 2026-11-16'], 1)]
     calls = github(monkeypatch, issues)
     assert wd.close_resolved_issues(date(2026, 11, 16), site_current=True)
-    assert [a[3] for a in calls if a[1:3] == ['issue', 'close']] == ['1', '2']
+    closed = [a for a in calls if a[1:3] == ['issue', 'close']]
+    assert [a[3] for a in closed] == ['1', '2']
+    assert all('does not mean every listed problem is fixed' in a[-1] for a in closed)
+
+
+def test_a_recheck_of_an_older_week_does_not_make_the_site_look_stale(monkeypatch, tmp_path):
+    archive(monkeypatch, tmp_path)
+    reading(wd.RUNS, '2026-12-21')
+    reading(wd.RUNS, '2026-12-22', measured_on='2026-12-14')
+    served = {'reading': '2026-12-21'}
+    class Response:
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *a: None
+        read = lambda self: json.dumps(served).encode()
+    monkeypatch.setattr(wd.urllib.request, 'urlopen', lambda *a, **k: Response())
+    assert wd.stale_site(['alpha']) == []
+    served['reading'] = '2026-12-22'
+    assert len(wd.stale_site(['alpha'])) == 1
 
 
 @pytest.mark.parametrize('prefix', ['has not started', 'has not finished', 'did not happen', 'incomplete', 'held, not published'])

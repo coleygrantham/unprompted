@@ -15,5 +15,5 @@ export function firstPickSummary(rows: Extraction[]): string {
   const names = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(leaders);
   return leaders.length === 1
     ? `Named first most often: ${names} (${most} of ${population} with these filters).`
-    : `Tied for most first picks: ${names} (${most} each out of ${population} with these filters).`;
+    : `Tied for named first most often: ${names} (${most} each out of ${population} with these filters).`;
 }

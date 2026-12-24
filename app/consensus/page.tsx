@@ -221,15 +221,12 @@ function CategoryTabs({ category }: { category: string }) {
 }
 
 function Row({ row, engines, labels, category, date }: { row: QuestionConsensus; engines: number; labels: Map<string, string>; category: string; date: string }) {
-  // Three engines naming three different brands has no majority worth marking,
-  // so every pick is flagged as divergent, which is the honest reading.
-  const threeWay = row.agree <= 1 && row.picks.length > 1;
-
   return (
     <div className="cns-row" role="row" style={{ "--engines": engines } as React.CSSProperties}>
       <span className="cns-q" role="rowheader"><a href={`/questions?${new URLSearchParams({ c: category, date, question: row.questionId })}#${row.questionId}`}>{row.text}</a></span>
       {row.picks.map((pick) => {
-        const differs = !row.settled && (threeWay || pick.brand !== row.majority);
+        // With no majority every pick is flagged, "No single pick" included.
+        const differs = !row.settled && (row.majority === null || pick.brand !== row.majority);
         return (
           <span className="cns-pick" role="cell" key={pick.engine} data-differs={differs}
             aria-label={`${labels.get(pick.engine) ?? pick.engine}: ${pick.brand ? `${pick.brand}, ${Math.round(pick.share * 100)}% named first` : "No single pick"}`}>

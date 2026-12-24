@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire, registerHooks } from "node:module";
 import { existsSync } from "node:fs";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -1108,11 +1109,16 @@ test("methodology table reads current banks and latest published readings separa
   }
 });
 
-test("site code never names the abandoned GitHub account", () => {
+test("no tracked file names the abandoned GitHub account", () => {
   // The old name redirects only until somebody else registers it, and the
   // admin route sends a write token to whatever repository path it names.
-  const files = ["app", "components", "lib"].flatMap((dir) =>
-    fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => `${dir}/${f}`));
-  assert.ok(files.length > 20);
-  assert.deepEqual(files.filter((f) => fs.readFileSync(f, "utf8").includes("coulditbecoley")), []);
+  const old = ["couldit", "becoley"].join("");
+  const found = spawnSync("git", ["grep", "-il", old], { cwd: fileURLToPath(root), encoding: "utf8" });
+  assert.equal(found.status, 1, found.stdout || found.stderr); // 1 is "no match"
+});
+
+test("a click label with nothing usable in it is dropped, not counted as a view", async () => {
+  calls.length = 0;
+  assert.equal((await track(request("/api/track", { path: "/", event: "!!!" }))).status, 204);
+  assert.deepEqual(calls.filter(c => ["hincrby", "xadd"].includes(String(c[0]).toLowerCase())), []);
 });

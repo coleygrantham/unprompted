@@ -7,7 +7,7 @@ test('question first pick counts answered runs, includes brandless answers and e
  assert.equal(firstPickSummary(rows),'Named first most often: A (2 of 4 answers with these filters).');
 });
 test('question first pick shows every tied leader',()=>{
- assert.equal(firstPickSummary([answer('B'),answer('A'),answer('C')]),'Tied for most first picks: A, B, and C (1 each out of 3 answers with these filters).');
+ assert.equal(firstPickSummary([answer('B'),answer('A'),answer('C')]),'Tied for named first most often: A, B, and C (1 each out of 3 answers with these filters).');
 });
 test('question first pick handles absence and counts a first brand once per answer',()=>{
  assert.match(firstPickSummary([]),/^No answers/);

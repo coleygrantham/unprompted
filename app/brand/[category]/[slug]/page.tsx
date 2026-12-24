@@ -170,7 +170,7 @@ export default async function BrandPage({
           <div className="cmp-pick">
             <TrimTop />
             <h2 className="pick-h" style={{ marginTop: 6 }}>Every answer, one square each</h2>
-            <div className="answer-grid" role="img" aria-label={`${row.named} of ${row.cells.length} answers named ${brand}.`}>
+            <div className="answer-grid" role="img" aria-label={`${row.named} of ${row.cells.length} answers mentioned ${brand}.`}>
               {row.cells.map((on, i) => (
                 <i key={i} className="seq-cell" data-on={on} />
               ))}
@@ -197,7 +197,7 @@ export default async function BrandPage({
                   ))}
                 </div>
                 <p className="kpi-note" style={{ marginTop: 10 }}>
-                  Out of the {row.named} answers that named {brand}.
+                  Out of the {row.named} answers that mentioned {brand}.
                 </p>
               </>
             )}
@@ -248,7 +248,7 @@ export default async function BrandPage({
 
       {perEngine.length > 1 && (
         <div className="reveal">
-          <h2 className="sub-h">Which assistants name it</h2>
+          <h2 className="sub-h">Which assistants mention it</h2>
           <p className="section-lead" style={{ marginBottom: 14 }}>
             The same questions, split by assistant. Pale bar: mentioned at all. Solid bar: named first.
           </p>

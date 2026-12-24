@@ -272,19 +272,35 @@ def test_category_refusal_preserves_other_categories(monkeypatch, tmp_path):
     assert notify.main() == 0
     assert json.loads(notify.STATUS_FILE.read_text())["detail"] == detail
     assert json.loads(notify.STATUS_FILE.read_text())["status"] == "held"
-    # Nothing held means nothing to review: the alert says failed (2026-12-07),
-    # while the committed status file is still written, as held.
-    alerts = []
-    monkeypatch.setattr(notify, "open_issue", lambda status, *args: alerts.append(status) or True)
-    monkeypatch.setattr(run.sys, "argv", [a for a in run.sys.argv if a != "--no-issue"])
+    # Nothing held means nothing to review: the alert says incomplete
+    # (2026-12-07), dated by the week, and leaves the FAILED title free for a
+    # publication failure. The committed status file still says held.
+    monkeypatch.undo()
+    monkeypatch.setattr(notify, "REPO", tmp_path)
+    monkeypatch.setattr(notify, "STATUS_FILE", tmp_path / "data" / "last-run.json")
+    titles = []
+    def gh(argv, **kwargs):
+        if argv[2] == "create":
+            titles.append(argv[argv.index("--title") + 1])
+        return SimpleNamespace(returncode=0, stdout=json.dumps([{"title": t} for t in titles]), stderr="")
+    monkeypatch.setattr(notify.subprocess, "run", gh)
+    monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "held", "--exit-code", "2", "--summary-file", str(summary_file)])
     assert notify.main() == 0
     summary = json.loads(summary_file.read_text())
+    day = summary["run_date"]
     summary["categories"]["gamma"]["outcome"] = "failed"
     summary_file.write_text(json.dumps(summary))
     notify.STATUS_FILE.unlink()
     assert notify.main() == 0
-    assert alerts == ["held", "failed"]
     assert json.loads(notify.STATUS_FILE.read_text())["status"] == "held"
+    monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "failed", "--exit-code", "3", "--detail", "not pushed"])
+    assert notify.main() == 0
+    assert titles[:2] == [f"Weekly run held for review: {day}", f"Weekly run incomplete: {day}"]
+    assert len(titles) == 3 and titles[2].startswith("Weekly run FAILED: ")
+    for broken in ([], {"alpha": None}):  # never crash instead of alerting
+        summary_file.write_text(json.dumps({"detail": "x", "run_date": day, "categories": broken}))
+        monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "held", "--exit-code", "2", "--summary-file", str(summary_file)])
+        assert notify.main() == 0
 
 
 def test_batch_resume_binds_input_and_keeps_invalid_output_usage(tmp_path, monkeypatch):

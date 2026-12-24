@@ -105,7 +105,8 @@ def qualify(monday: str, paid: bool = True) -> tuple[dict | None, str]:
 
 # How stale each job's last success may be before someone is told. Daily jobs
 # get two days, so one missed day (PC off) is not an alarm but two are.
-STALE_HOURS = {"sync_vault": 50, "sync_analytics": 50, "backup": 50}
+# The restore check runs on Sundays only: one failure is named by Monday noon.
+STALE_HOURS = {"sync_vault": 50, "sync_analytics": 50, "backup": 50, "backup_restore": 192}
 MIN_FREE_GIB = 10
 
 
@@ -179,8 +180,9 @@ def house_checks() -> list[str]:
     ci = run(["gh", "run", "list", "--workflow", "ci.yml", "--branch", "main", "--event", "push", "--status", "completed",
               "--limit", "1", "--json", "conclusion,url", "--jq", '.[0] | .conclusion + " " + .url'], 60)
     conclusion, _, url = (ci.stdout.strip() if ci and ci.returncode == 0 else "").partition(" ")
-    if conclusion in ("failure", "timed_out", "startup_failure"):
-        issues.append(f"the latest CI run on main did not pass ({conclusion}): {url}")
+    if conclusion != "success":
+        issues.append(f"the latest CI run on main did not pass ({conclusion}): {url}" if conclusion else
+                      "the latest CI result on main could not be read")
     return issues
 
 
