@@ -287,7 +287,8 @@ def test_category_refusal_preserves_other_categories(monkeypatch, tmp_path):
     monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "held", "--exit-code", "2", "--summary-file", str(summary_file)])
     assert notify.main() == 0
     summary = json.loads(summary_file.read_text())
-    day = summary["run_date"]
+    held_day, day = summary["run_date"], "2026-12-07"  # not today: the title carries the week
+    summary["run_date"] = day
     summary["categories"]["gamma"]["outcome"] = "failed"
     summary_file.write_text(json.dumps(summary))
     notify.STATUS_FILE.unlink()
@@ -295,7 +296,7 @@ def test_category_refusal_preserves_other_categories(monkeypatch, tmp_path):
     assert json.loads(notify.STATUS_FILE.read_text())["status"] == "held"
     monkeypatch.setattr(run.sys, "argv", ["notify", "--status", "failed", "--exit-code", "3", "--detail", "not pushed"])
     assert notify.main() == 0
-    assert titles[:2] == [f"Weekly run held for review: {day}", f"Weekly run incomplete: {day}"]
+    assert titles[:2] == [f"Weekly run held for review: {held_day}", f"Weekly run incomplete: {day}"]
     assert len(titles) == 3 and titles[2].startswith("Weekly run FAILED: ")
     for broken in ([], {"alpha": None}):  # never crash instead of alerting
         summary_file.write_text(json.dumps({"detail": "x", "run_date": day, "categories": broken}))

@@ -121,6 +121,16 @@ def test_failure_issue_suppresses_same_week_watchdog_alarms(monkeypatch, prefix)
     assert not any(a[1:3] == ['issue', 'create'] for a in calls)
 
 
+@pytest.mark.parametrize('said, prefix, opened', [
+    ('incomplete', 'did not happen', 0), ('held for review', 'held, not published', 0),
+    # Sent before publication, so they do not cover a run that died afterwards.
+    ('incomplete', 'has not finished', 1), ('held for review', 'incomplete', 1)])
+def test_the_runs_own_alert_covers_the_same_tuesday_alarm_only(monkeypatch, said, prefix, opened):
+    calls = github(monkeypatch, [{'title': f'Weekly run {said}: 2026-11-16'}])
+    assert wd.open_issue(f'Weekly run {prefix}: 2026-11-16', 'offline')
+    assert sum(a[1:3] == ['issue', 'create'] for a in calls) == opened
+
+
 def test_issue_dedup_is_exact_and_other_week_failure_does_not_suppress(monkeypatch):
     title = 'Weekly run has not started: 2026-11-16'
     calls = github(monkeypatch, [{'title': 'Weekly run FAILED: 2026-11-09'}, {'title': title + ' extra'}])

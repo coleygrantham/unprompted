@@ -223,6 +223,15 @@ def close_resolved_issues(monday: date, *, site_current: bool) -> bool:
         return False
 
 
+# The run's own alerts (scripts/notify.py) that already say what a Tuesday alarm
+# would. Not for "has not finished": those alerts go out before publication, so
+# a run that died after one still needs its own alarm.
+SAID_BY_THE_RUN = {
+    "Weekly run did not happen": "Weekly run incomplete",
+    "Weekly run held, not published": "Weekly run held for review",
+}
+
+
 def open_issue(title: str, body: str) -> bool:
     """True once this alarm is delivered or covered by an existing issue."""
     try:
@@ -231,14 +240,15 @@ def open_issue(title: str, body: str) -> bool:
             "Weekly run has not started", "Weekly run has not finished",
             "Weekly run did not happen", "Weekly run incomplete", "Weekly run held, not published",
         }:
-            failed = f"Weekly run FAILED: {match[2]}"
-            found = subprocess.run(
-                ["gh", "issue", "list", "--state", "open", "--search", failed, "--json", "title"],
-                cwd=REPO, capture_output=True, text=True, timeout=60, check=True,
-            )
-            if any(row.get("title") == failed for row in json.loads(found.stdout or "[]")):
-                print(f"  already covered by {failed}", file=sys.stderr)
-                return True
+            for name in filter(None, ("Weekly run FAILED", SAID_BY_THE_RUN.get(match[1]))):
+                covering = f"{name}: {match[2]}"
+                found = subprocess.run(
+                    ["gh", "issue", "list", "--state", "open", "--search", covering, "--json", "title"],
+                    cwd=REPO, capture_output=True, text=True, timeout=60, check=True,
+                )
+                if any(row.get("title") == covering for row in json.loads(found.stdout or "[]")):
+                    print(f"  already covered by {covering}", file=sys.stderr)
+                    return True
         existing = subprocess.run(
             ["gh", "issue", "list", "--state", "open", "--search", title, "--json", "title"],
             capture_output=True,

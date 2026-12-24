@@ -2939,6 +2939,7 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
             return SimpleNamespace(returncode=0, stdout=on["ahead"], stderr="")
         if argv[:3] == ["gh", "run", "list"]:
             assert argv[argv.index("--branch") + 1] == "main" and "completed" in argv and "ci.yml" in argv
+            assert argv[argv.index("--event") + 1] == "push" and argv[argv.index("--limit") + 1] == "1"
             return SimpleNamespace(returncode=0, stdout=on["ci"], stderr="")
         return ok
     monkeypatch.setattr(rd.subprocess, "run", fake_run)
@@ -2972,11 +2973,12 @@ def test_house_checks_find_what_loses_a_week_without_any_engine_failing(monkeypa
     monkeypatch.setattr(rd.subprocess, "run", lambda argv, **k: bad)
     monkeypatch.setattr(rd.shutil, "disk_usage", lambda p: SimpleNamespace(free=3 * 2**30))
     (status / "backup.json").write_text(json.dumps({"last_success": "2026-01-01T00:00:00Z", "error": "E: missing"}))
+    (status / "backup_restore.json").write_text(json.dumps({"last_success": "2026-01-01T00:00:00Z", "error": "corrupt object"}))
     (status / "sync_analytics.json").unlink()
     record_status(status, "alert", False, "x", alert_status="failed")
     (tmp_path / ".unprompted" / "publish-intent.json").write_text(json.dumps({"state": "committed", "commit": "a" * 40}))
     found = " | ".join(rd.house_checks())
-    for text in ("not signed in", "not main", "could not fetch origin", "push --dry-run", "GiB free", "backup last succeeded", "E: missing",
+    for text in ("not signed in", "not main", "could not fetch origin", "push --dry-run", "GiB free", "backup last succeeded", "E: missing", "backup_restore last succeeded", "corrupt object",
                  "sync_analytics has never recorded", "not pushed yet", "could not be delivered", "watchdog", "CI result"):
         assert text in found, text
 
