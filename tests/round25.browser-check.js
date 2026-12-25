@@ -22,7 +22,7 @@ async page=>{
  const context=await page.context().browser().newContext({javaScriptEnabled:false});
  try{
   const p=await context.newPage();await p.goto('http://127.0.0.1:3218/methodology');check(await p.locator('.method-flow li').count()===5,'No-JS diagram missing');
-  for(const query of ['engine=chatgpt','brand=Cursor','brand=Playcode+AI&question=q01','date=2026-08-22']){
+  for(const query of ['engine=chatgpt','brand=Grok+Build','brand=Playcode+AI&question=q01','date=2026-08-22']){
    await p.goto('http://127.0.0.1:3218/questions?'+query);
    const summaries=await p.locator('.q-first-pick').allTextContents();check(summaries.length>0,'No-JS summaries missing '+query);
    if(query.startsWith('engine='))check(summaries.every(t=>/5 answers/.test(t)),'Assistant filter denominator wrong');

@@ -7,16 +7,24 @@ import path from "node:path";
 import { load as loadYaml } from "js-yaml";
 
 import { CATEGORIES, DEFAULT_CATEGORY, getCategory } from "@/lib/categories";
-import { categoryLabel, REPO_ROOT, loadHistory, loadQuestionText, coverage, answered, type RunRecord } from "@/lib/data";
+import { categoryLabel, currentName, formerName, nameWithFormer, REPO_ROOT, loadHistory, loadQuestionText, coverage, answered, type RunRecord } from "@/lib/data";
 import { loadProviders } from "@/lib/providers";
 import { inSentence } from "@/lib/shared";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { RenameNote } from "@/components/rename-note";
 import { AwaitingFirstRun, Kpi } from "@/components/ui";
 
 type Params = { c?: string; date?: string; engine?: string; question?: string; brand?: string; filter?: string };
 
 function resolve(params: Params): string {
   return params.c && getCategory(params.c) ? params.c : DEFAULT_CATEGORY;
+}
+
+// A link to a brand's former name leads to the same answers under its current one.
+function redirectRenamedBrand(params: Params, category: string) {
+  if (!params.brand || currentName(category, params.brand) === params.brand) return;
+  const query = Object.entries({ ...params, brand: currentName(category, params.brand) }).filter(([, v]) => typeof v === "string");
+  permanentRedirect(`/questions?${new URLSearchParams(Object.fromEntries(query))}`);
 }
 
 // A submitted filter may carry a question absent from the newly chosen reading.
@@ -42,6 +50,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const category = resolve(params);
+  redirectRenamedBrand(params, category);
   const label = categoryLabel(category);
   const history = loadHistory(category, true);
   const run = params.date ? history.find(r => r.run_date === params.date) : history.at(-1);
@@ -100,6 +109,7 @@ export default async function QuestionsPage({
 }) {
   const params = await searchParams;
   const category = resolve(params);
+  redirectRenamedBrand(params, category);
   let spec = loadYaml(
     fs.readFileSync(path.join(REPO_ROOT, "questions", `${category}.yml`), "utf-8"),
   ) as Spec;
@@ -182,7 +192,7 @@ export default async function QuestionsPage({
           <label htmlFor="evidence-brand">Brand mentioned</label>
           <select className="select" id="evidence-brand" name="brand" defaultValue={selectedBrand ?? ""}>
             <option value="">All brands</option>
-            {brands.map(brand => <option key={brand}>{brand}</option>)}
+            {brands.map(brand => <option key={brand} value={brand}>{nameWithFormer(category, brand)}</option>)}
           </select>
         </div>
         <button type="submit" className="btn btn-go">Show answers</button>
@@ -194,6 +204,7 @@ export default async function QuestionsPage({
       </p>}
       {selectedBrand && matching.length === 0 && <p className="panel q-empty">No answers mention this brand with these filters. Try another assistant or date, or show all brands.</p>}
       {selectedEngine && <p className="cmp-note">Showing {labels.get(selectedEngine) ?? selectedEngine}. <a href={`/questions?${new URLSearchParams({ c: category, date: run.run_date, ...(selectedBrand ? { brand: selectedBrand } : {}), ...(params.question ? { question: params.question } : {}) })}${params.question ? `#${params.question}` : ""}`}>Show all assistants</a></p>}
+      <RenameNote category={category} brands={selectedBrand ? [selectedBrand] : brands} />
       <div className="kpi-row">
         <Kpi label="Questions" value={spec.questions.length} note="The questions asked for these results." />
         <Kpi i={1} label="Answers" value={usable} note={`Out of ${run.extractions.length} tries in total, before filters.`} meter={usable / Math.max(run.extractions.length, 1)} />
@@ -265,7 +276,7 @@ export default async function QuestionsPage({
                           <em>No recognized brand was found</em>
                         )}
                         {params.question === q.id && <details className="q-answer"><summary>Read answer {r.run_index + 1} · {shortTime(r.fetched_at)}</summary>
-                          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{r.answer ? <BrandHighlight text={r.answer} brand={selectedBrand} /> : "The original text was not saved for this answer."}</p>
+                          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{r.answer ? <BrandHighlight text={r.answer} brand={selectedBrand} former={selectedBrand && formerName(category, selectedBrand)} /> : "The original text was not saved for this answer."}</p>
                           <p>{r.source_kind === "cited" ? "Sources were recorded as citations in the answer."
                             : r.source_kind === "retrieved" ? "Sources were recorded as search results."
                             : "How sources were used was not recorded."}</p>

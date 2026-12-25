@@ -3062,3 +3062,21 @@ def test_free_readiness_at_monday_noon_checks_today_without_paid_probes(monkeypa
     assert kwargs['timeout'] == 300 + rd.WRAPPER_GRACE_SECONDS
     assert kwargs['timeout'] + rd.NOTIFY_MARGIN_SECONDS < rd.task_limit_seconds(paid=False)
     assert delivered == [('2026-11-02', ['checkout needs attention'], [], 'Mid-week check')]
+
+
+def test_a_renamed_brand_is_read_under_its_current_name_everywhere():
+    import yaml
+    from unprompted.aggregate import brand_week, load_history
+    from unprompted.normalize import AliasMap
+    root = Path(__file__).resolve().parents[1]
+    for path in (root / "aliases").glob("*.yml"):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        aliases = AliasMap(spec["canonical"], spec.get("exclude"))
+        for old, new in (spec.get("renamed") or {}).items():
+            assert old not in spec["canonical"] and new in spec["canonical"]
+            assert aliases.resolve(old) == aliases.resolve(new) == new  # both names count
+    history = load_history(root / "data" / "runs", "ai-coding-assistants")
+    for run in history:
+        names = {b.brand for b in brand_week(run)}
+        assert "Grok Build" in names and "Cursor" not in names, run["run_date"]
+    assert any("Cursor" in (e.get("answer") or "") for e in history[0]["extractions"])  # as recorded

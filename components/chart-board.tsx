@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LiveBoard } from "@/components/board-live";
 import { Freshness, ShareRow } from "@/components/freshness";
 import { Subscribe } from "@/components/subscribe";
+import { RenameNote } from "@/components/rename-note";
 import { AwaitingFirstRun, HowToRead, Insights, Kpi, LeaderBars, StatusBar, TopPicks, TrimTop, brandHref } from "@/components/ui";
 import type { Category, Sector } from "@/lib/categories";
 import { loadProviders } from "@/lib/providers";
@@ -249,6 +250,7 @@ export function ChartBoard({
             named first. A big gap means the assistants know it, but name something else first.
           </p>
           <LeaderBars rows={board.slice(0, 8)} hrefFor={(b) => brandHref(category.slug, b)} />
+          <RenameNote category={category.slug} brands={board.map((b) => b.brand)} />
         </div>
       )}
 

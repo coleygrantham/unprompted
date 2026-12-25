@@ -3,17 +3,17 @@ async page => {
  const base = 'http://127.0.0.1:3218';
  const check = (ok, message) => { if (!ok) throw new Error(message); };
  const results = [];
- await page.goto(base + '/questions?brand=Cursor&question=q01');
+ await page.goto(base + '/questions?brand=Grok+Build&question=q01');
  const filtered = await page.locator('.q-answer > p:first-of-type').allTextContents();
  const marks = await page.locator('.q-brand-highlight').allTextContents();
- check(marks.length > 0 && marks.every(text => /^cursor$/i.test(text)), 'Wrong or absent highlights');
+ check(marks.length > 0 && marks.every(text => /^(cursor|grok build)$/i.test(text)), 'Wrong or absent highlights');
  await page.goto(base + '/questions?question=q01');
  const unfiltered = await page.locator('.q-answer > p:first-of-type').allTextContents();
  check(filtered.every(text => unfiltered.includes(text)), 'Highlighting changed the answer text');
  check(await page.locator('mark').count() === 0, 'Unfiltered answers must not be highlighted');
- await page.goto(base + '/questions?brand=Cursor');
+ await page.goto(base + '/questions?brand=Grok+Build');
  check(await page.locator('.q-answer, .q-brand-highlight').count() === 0, 'Summary view must not load raw answers');
- await page.goto(base + '/questions?brand=Cursor&question=q01');
+ await page.goto(base + '/questions?brand=Grok+Build&question=q01');
  await page.locator('.q-answer > summary').first().click();
  for (const width of [390, 1440]) {
   await page.setViewportSize({width, height: 900});
@@ -37,7 +37,7 @@ async page => {
  const context = await page.context().browser().newContext({javaScriptEnabled: false});
  try {
   const nojs = await context.newPage();
-  await nojs.goto(base + '/questions?brand=Cursor&question=q01');
+  await nojs.goto(base + '/questions?brand=Grok+Build&question=q01');
   await nojs.locator('.q-answer > summary').first().focus();
   await nojs.keyboard.press('Enter');
   check(await nojs.locator('.q-answer[open] .q-brand-highlight').count() > 0, 'No-JS keyboard opening must show highlights');

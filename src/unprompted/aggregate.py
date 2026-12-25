@@ -294,13 +294,29 @@ def source_counts(run: dict) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 
+def with_current_names(run: dict, aliases_path: str | Path) -> dict:
+    """`run` with brands renamed since it was stored under their current name.
+
+    Only the counted names change: `answer` and `extracted` stay as recorded.
+    """
+    import yaml
+
+    path = Path(aliases_path)
+    renamed = ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("renamed") or {}) if path.exists() else {}
+    for extraction in run["extractions"] if renamed else ():
+        for brand in extraction["brands"]:
+            brand["name"] = renamed.get(brand["name"], brand["name"])
+    return run
+
+
 def load_history(runs_dir: str | Path, category: str) -> list[dict]:
-    """Every run for a category, oldest first."""
+    """Every run for a category, oldest first, under today's brand names."""
     root = Path(runs_dir)
     if not root.exists():
         return []
     files = sorted(root.glob(f"*/{category}.json"))
-    readings = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    aliases = root.parent.parent / "aliases" / f"{category}.yml"
+    readings = [with_current_names(json.loads(f.read_text(encoding="utf-8")), aliases) for f in files]
     by_measurement = {r.get("measured_on") or r["run_date"]: r for r in readings}
     return [by_measurement[day] for day in sorted(by_measurement)]
 

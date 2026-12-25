@@ -26,7 +26,11 @@ canonical:
     - copilot coding agent
     - github copilot chat
     - copilot chat
-  Cursor:
+  # Cursor was renamed Grok Build (announced 2026-11-30); one brand under its
+  # current name, owner's decision 2026-12-24. See `renamed` below. Bare "grok"
+  # is the model and is not an alias.
+  Grok Build:
+    - grok build
     - cursor
     - cursor ai
     - cursor ide
@@ -151,6 +155,12 @@ canonical:
   Google Antigravity:
     - google antigravity
     - antigravity
+
+# Old display name: current one. Published files are never edited, so weeks
+# stored under the old name are read under the new one (load_history in
+# aggregate.py, loadHistory in lib/data.ts), and old links lead to it.
+renamed:
+  Cursor: Grok Build
 
 # Which engine's own house each product belongs to.
 #

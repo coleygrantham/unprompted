@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { CATEGORIES } from "@/lib/categories";
-import { allBrands, latestRun, standings } from "@/lib/data";
+import { allBrands, formerName, latestRun, standings } from "@/lib/data";
 import { slugify } from "@/lib/shared";
 
 /**
@@ -15,7 +15,7 @@ export function GET(request: Request) {
   if (q) {
     const hits = CATEGORIES.flatMap((c) =>
       allBrands(c.slug)
-        .filter((b) => b.toLowerCase() === q)
+        .filter((b) => b.toLowerCase() === q || formerName(c.slug, b)?.toLowerCase() === q)
         .map((b) => {
           const run = latestRun(c.slug);
           const onBoard = run ? standings(run).some((s) => s.brand === b) : false;

@@ -1,5 +1,5 @@
 import { CATEGORIES } from "@/lib/categories";
-import { categoryLabel, latestRun, standings } from "@/lib/data";
+import { categoryLabel, formerName, latestRun, standings } from "@/lib/data";
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
@@ -37,6 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     brands: board.map((b, i) => ({
       rank: i + 1,
       brand: b.brand,
+      ...(formerName(category.slug, b.brand) ? { formerly: formerName(category.slug, b.brand) } : {}),
       named: b.named,
       named_share: Math.round(b.rotation * 10_000) / 10_000,
       first: b.firstNamed,

@@ -1,5 +1,5 @@
 import { CATEGORIES } from "@/lib/categories";
-import { categoryLabel, latestRun, standings } from "@/lib/data";
+import { categoryLabel, latestRun, renames, standings } from "@/lib/data";
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
@@ -81,6 +81,9 @@ export async function GET() {
         `of ${leader.totalRuns} answers, measured ${week}; counting rules version ${run.method_version}`
       : `no brand was named, measured ${week}; counting rules version ${run.method_version}`;
     lines.push(`- ${categoryLabel(category.slug)}: ${detail}. ${url}`);
+    for (const [former, now] of Object.entries(renames(category.slug))) {
+      lines.push(`  ${now} is the new name for ${former}; both names are counted together. Older JSON files say ${former}.`);
+    }
     // For readers that would rather count than quote: the board, then the full record.
     lines.push(`  Standings (JSON): https://unprompted.report/standings/${category.slug}.json`);
     lines.push(`  Every answer (JSON): https://raw.githubusercontent.com/coleygrantham/unprompted/main/data/runs/${run.run_date}/${category.slug}.json`);

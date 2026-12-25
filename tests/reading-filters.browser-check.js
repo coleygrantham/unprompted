@@ -9,9 +9,9 @@ async page => {
     await evidence.bringToFront();
     await evidence.goto(base + '/questions?question=q01');
     check(await evidence.locator('input[name=question]').inputValue() === 'q01', 'The form must carry the open question');
-    await evidence.locator('#evidence-brand').selectOption('Cursor');
+    await evidence.locator('#evidence-brand').selectOption('Grok Build');
     await evidence.getByRole('button', { name: 'Show answers', exact: true }).press('Enter');
-    await evidence.waitForURL(url => url.searchParams.get('brand') === 'Cursor' && !url.searchParams.has('filter'));
+    await evidence.waitForURL(url => url.searchParams.get('brand') === 'Grok Build' && !url.searchParams.has('filter'));
     check(new URL(evidence.url()).searchParams.get('question') === 'q01', 'Brand filtering must retain the question');
     check(await evidence.locator('#q01 .q-answer').count() > 0, 'Selected answer text must remain loaded without JS');
     check(await evidence.locator('#q01 .q-engine-group:not([open])').count() === 0, 'Selected assistant groups must remain open');
@@ -29,7 +29,7 @@ async page => {
     await evidence.locator('input[name=question]').evaluate(el => el.value = 'q-not-in-reading');
     await evidence.getByRole('button', { name: 'Show answers', exact: true }).press('Enter');
     await evidence.waitForURL(url => !url.searchParams.has('question') && !url.searchParams.has('filter'));
-    check(new URL(evidence.url()).searchParams.get('brand') === 'Cursor', 'Dropping a missing question must preserve the brand filter');
+    check(new URL(evidence.url()).searchParams.get('brand') === 'Grok Build', 'Dropping a missing question must preserve the brand filter');
     check(new URL(evidence.url()).searchParams.get('date') === older, 'Dropping a missing question must preserve the chosen reading');
     check(await evidence.locator('.q-page h1').isVisible(), 'Missing carried question must recover to answers, not 404');
     check(!(await evidence.locator('link[rel=canonical]').getAttribute('href')).includes('question='), 'Canonical must drop the missing question');

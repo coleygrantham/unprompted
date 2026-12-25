@@ -1122,3 +1122,25 @@ test("a click label with nothing usable in it is dropped, not counted as a view"
   assert.equal((await track(request("/api/track", { path: "/", event: "!!!" }))).status, 204);
   assert.deepEqual(calls.filter(c => ["hincrby", "xadd"].includes(String(c[0]).toLowerCase())), []);
 });
+
+test("a renamed brand is one brand: one name in every week, old links resolve, answers untouched", async () => {
+  const { loadHistory, allBrands, brandBySlug, brandHistory, formerName, REPO_ROOT } = await import("../lib/data.ts");
+  const category = "ai-coding-assistants";
+  assert.ok(allBrands(category).includes("Grok Build") && !allBrands(category).includes("Cursor"));
+  assert.equal(brandBySlug(category, "cursor"), "Grok Build");
+  assert.equal(brandBySlug(category, "grok-build"), "Grok Build");
+  assert.equal(brandBySlug(category, "no-such-brand"), null);
+  assert.equal(formerName(category, "Grok Build"), "Cursor");
+  assert.ok(brandHistory(category, "Grok Build").every(week => week.rotation > 0), "a gap in the line");
+  // The oldest week, against its own file: same count, and the answers word for word.
+  const run = loadHistory(category)[0];
+  const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "data", "runs", run.run_date, `${category}.json`), "utf8"));
+  const count = (rows, name) => rows.filter(e => e.brands.some(b => b.name === name)).length;
+  assert.ok(count(raw.extractions, "Cursor") > 0);
+  assert.equal(count(run.extractions, "Grok Build"), count(raw.extractions, "Cursor"));
+  assert.deepEqual(run.extractions.map(e => e.answer), raw.extractions.map(e => e.answer));
+  const { GET } = await import("../app/standings/[file]/route.ts");
+  const body = await (await GET(new Request("https://x.invalid"), { params: Promise.resolve({ file: `${category}.json` }) })).json();
+  assert.equal(body.brands.find(b => b.brand === "Grok Build").formerly, "Cursor");
+  assert.ok(body.brands.every(b => b.brand === "Grok Build" || !("formerly" in b)));
+});

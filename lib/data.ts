@@ -13,6 +13,7 @@ import path from "node:path";
 
 import { load as loadYaml } from "js-yaml";
 
+import { DISCLOSURE, OPERATOR, OPERATOR_URL, slugify } from "./shared";
 import { CATEGORIES, getCategory as getCategoryFromRegistry } from "./categories";
 // The metric lives in its own module so the agreement check can run the same
 // code the site does. Re-exported here because every page imports it from
@@ -54,6 +55,44 @@ function isRunRecord(v: unknown): v is RunRecord {
 }
 
 /**
+ * Old display name -> current one, for brands renamed since they were first
+ * charted (`renamed` in the alias file). Published files are never edited, so
+ * the old name is read as the new one: one brand, one line, one page.
+ */
+export const renames = cache(function renames(category: string): Record<string, string> {
+  const file = path.join(REPO_ROOT, "aliases", `${category}.yml`);
+  if (!fs.existsSync(file)) return {};
+  return (loadYaml(fs.readFileSync(file, "utf-8")) as { renamed?: Record<string, string> } | undefined)?.renamed ?? {};
+});
+
+export function currentName(category: string, brand: string): string {
+  return renames(category)[brand] ?? brand;
+}
+
+export function formerName(category: string, brand: string): string | undefined {
+  return Object.entries(renames(category)).find(([, now]) => now === brand)?.[0];
+}
+
+/** "Grok Build (formerly Cursor)", or the plain name for everything else. */
+export function nameWithFormer(category: string, brand: string): string {
+  const former = formerName(category, brand);
+  return former ? `${brand} (formerly ${former})` : brand;
+}
+
+/** The charted brand a URL slug means, a former name's slug included. */
+export function brandBySlug(category: string, slug: string): string | null {
+  const old = Object.keys(renames(category)).find((name) => slugify(name) === slug);
+  const wanted = old ? slugify(currentName(category, old)) : slug;
+  return allBrands(category).find((b) => slugify(b) === wanted) ?? null;
+}
+
+/** Counted names only: the answers' own text stays as recorded. */
+function underCurrentNames(run: RunRecord): RunRecord {
+  for (const e of run.extractions) for (const b of e.brands) b.name = currentName(run.category, b.name);
+  return run;
+}
+
+/**
  * Parsed archive files, kept across requests. Re-parsing every week of a
  * category on every request -- which `cache` alone did, being per request --
  * grew with the archive. The file is still read each time and the parse is
@@ -76,6 +115,7 @@ function parseArchived(file: string): unknown {
   }
   // Shared across requests now, so frozen: a page that sorted a cached week in
   // place would otherwise change it for every later reader.
+  if (isRunRecord(value)) underCurrentNames(value);
   parsedFiles.set(file, { digest, value: deepFreeze(value) });
   return value;
 }
@@ -281,7 +321,7 @@ export function categoryLabel(slug: string): string {
 // Pure helpers and constants live in lib/shared.ts so a client component can
 // import them without the bundler following this file into node:fs. Re-exported
 // here because every server caller already imports them from "@/lib/data".
-export { DISCLOSURE, OPERATOR, OPERATOR_URL, slugify } from "./shared";
+export { DISCLOSURE, OPERATOR, OPERATOR_URL, slugify };
 
 
 /**
