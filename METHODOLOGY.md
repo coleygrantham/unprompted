@@ -326,7 +326,7 @@ provider model internals or proof that a working tree was unchanged.
 
 When a charted product changes its name, it stays one brand under its current
 name, and answers using either name count together. The alias file lists the
-change under `renamed`. Weeks stored under the old name are read under the new
+change under `renamed`; a rename alone does not break the history line. Weeks stored under the old name are read under the new
 one; their files, and every recorded answer, keep the words as they were. The
 old brand page redirects to the new one.
 

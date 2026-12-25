@@ -333,6 +333,22 @@ export function marginOfError(p: number, n: number): number {
   return round1(1.96 * Math.sqrt((p * (1 - p)) / n) * 100);
 }
 
+type AliasRules = { canonical?: Record<string, string[] | null>; affiliations?: Record<string, unknown>; renamed?: Record<string, string> };
+
+/**
+ * Alias rules with declared renames applied, so that a rename alone (the same
+ * brand, its new name added as a spelling) is not a change of rules. Mirrors
+ * _under_renames in aggregate.py.
+ */
+function underRenames(rules: AliasRules | null, renamed: Record<string, string>): unknown {
+  if (!rules || !Object.keys(renamed).length) return rules;
+  const spellings = new Set(Object.entries(renamed).flat().map(n => n.toLowerCase()));
+  const rekey = <T,>(map: Record<string, T> | undefined) => Object.entries(map ?? {}).map(([name, v]) => [renamed[name] ?? name, v] as const);
+  const { renamed: _declared, ...rest } = rules;
+  return { ...rest, affiliations: Object.fromEntries(rekey(rules.affiliations)),
+    canonical: Object.fromEntries(rekey(rules.canonical).map(([name, list]) => [name, (list ?? []).filter(a => !spellings.has(a.toLowerCase()))])) };
+}
+
 export function comparisonReason(run: RunRecord, previous?: RunRecord): string | null {
   if (!previous) return "There are no earlier results to compare with yet.";
   for (const key of ["method_version", "runs_per_question"] as const) {
@@ -353,7 +369,11 @@ export function comparisonReason(run: RunRecord, previous?: RunRecord): string |
   // JSON object key order is not a methodology change.
   const stable = (value: unknown): unknown => Array.isArray(value) ? value.map(stable)
     : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, stable(v)])) : value;
-  const snapshots = [run.methodology ?? {}, previous.methodology ?? {}];
+  let snapshots: Record<string, unknown>[] = [run.methodology ?? {}, previous.methodology ?? {}];
+  if (snapshots.every(s => "aliases" in s)) {
+    const [now, before] = snapshots.map(s => (s.aliases as AliasRules | null)?.renamed);
+    snapshots = snapshots.map(s => ({ ...s, aliases: underRenames(s.aliases as AliasRules | null, { ...before, ...now }) }));
+  }
   for (const key of ["questions", "engines", "system_prompt", "extraction_prompt", "extractor", "aliases"]) {
     if (snapshots.every(s => key in s) && JSON.stringify(stable(snapshots[0][key])) !== JSON.stringify(stable(snapshots[1][key])))
       return "The way answers were collected or counted changed, so no change is shown.";

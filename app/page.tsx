@@ -297,6 +297,7 @@ export default function Home() {
             <p className="cmp-note">{comparisonNote ?? <>Change is measured against <Link href={`/chart/${CATEGORY}/${older!.run_date}`}>{baselineDate}</Link>.</>}</p>
             <Insights board={board} />
             <HowToRead runsPerQuestion={run.runs_per_question} />
+            <RenameNote category={CATEGORY} brands={board.map((b) => b.brand)} />
             <LiveBoard
               questions={questionsInBoardOrder}
               denominators={answeredPerQuestion(run)}
@@ -341,7 +342,6 @@ export default function Home() {
                   brand but name something else first.
                 </p>
                 <LeaderBars rows={board.slice(0, 6)} hrefFor={(b) => brandHref(CATEGORY, b)} />
-                <RenameNote category={CATEGORY} brands={board.slice(0, 6).map((b) => b.brand)} />
               </div>
             )}
 

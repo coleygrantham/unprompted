@@ -159,6 +159,18 @@ def margin_of_error(p: float, n: int) -> float:
     return round(1.96 * math.sqrt(p * (1 - p) / n) * 100, 1)
 
 
+def _under_renames(rules, renamed: dict):
+    """Alias rules with declared renames applied, so that a rename alone (the
+    same brand, its new name added as a spelling) is not a change of rules."""
+    if not renamed or not isinstance(rules, dict):
+        return rules
+    spellings = {n.lower() for pair in renamed.items() for n in pair}
+    current = {renamed.get(name, name): [a for a in names or [] if a.lower() not in spellings]
+               for name, names in (rules.get("canonical") or {}).items()}
+    owners = {renamed.get(name, name): owner for name, owner in (rules.get("affiliations") or {}).items()}
+    return {**{k: v for k, v in rules.items() if k != "renamed"}, "canonical": current, "affiliations": owners}
+
+
 def comparison_reason(run: dict, previous: dict | None) -> str | None:
     """Why movement cannot be compared; None means the recorded methods match.
 
@@ -187,6 +199,9 @@ def comparison_reason(run: dict, previous: dict | None) -> str | None:
     if not questions[0] or questions[0] != questions[1]:
         return "The set of questions with recorded answers changed, so no change is shown."
     snapshots = [r.get("methodology", {}) for r in (run, previous)]
+    if all("aliases" in s for s in snapshots):
+        renamed = {k: v for s in reversed(snapshots) for k, v in ((s["aliases"] or {}).get("renamed") or {}).items()}
+        snapshots = [{**s, "aliases": _under_renames(s["aliases"], renamed)} for s in snapshots]
     for key in ("questions", "engines", "system_prompt", "extraction_prompt", "extractor", "aliases"):
         if all(key in s for s in snapshots) and snapshots[0][key] != snapshots[1][key]:
             return "The way answers were collected or counted changed, so no change is shown."

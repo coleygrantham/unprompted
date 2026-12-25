@@ -220,6 +220,7 @@ export function ChartBoard({
       {!run.methodology?.questions && <p className="cmp-note">Older results: the questions are shown in today&rsquo;s wording, because the wording used back then was not saved.</p>}
       <p className="cmp-note">{comparisonNote ?? <>Change is measured against <Link href={`/chart/${category.slug}/${older!.run_date}`}>{baselineDate}</Link>.</>}</p>
       <HowToRead runsPerQuestion={run.runs_per_question} />
+      <RenameNote category={category.slug} brands={board.map((b) => b.brand)} />
 
       <LiveBoard
         evidenceUrl={`/questions?c=${category.slug}&date=${run.run_date}`}
@@ -250,7 +251,6 @@ export function ChartBoard({
             named first. A big gap means the assistants know it, but name something else first.
           </p>
           <LeaderBars rows={board.slice(0, 8)} hrefFor={(b) => brandHref(category.slug, b)} />
-          <RenameNote category={category.slug} brands={board.map((b) => b.brand)} />
         </div>
       )}
 

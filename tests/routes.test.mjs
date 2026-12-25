@@ -1132,6 +1132,8 @@ test("a renamed brand is one brand: one name in every week, old links resolve, a
   assert.equal(brandBySlug(category, "no-such-brand"), null);
   assert.equal(formerName(category, "Grok Build"), "Cursor");
   assert.ok(brandHistory(category, "Grok Build").every(week => week.rotation > 0), "a gap in the line");
+  const joined = brandHistory(category, "Grok Build");
+  assert.equal(joined[joined.findIndex(week => week.date === "2026-12-21")].breakReason, null, "the rename broke the line");
   // The oldest week, against its own file: same count, and the answers word for word.
   const run = loadHistory(category)[0];
   const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "data", "runs", run.run_date, `${category}.json`), "utf8"));

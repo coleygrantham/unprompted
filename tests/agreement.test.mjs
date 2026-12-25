@@ -192,6 +192,16 @@ test("Python and TypeScript refuse the same incompatible comparisons", { skip: !
   cases.push([{ ...current, engines: ["b", "a"], methodology: {
     aliases: { canonical: { B: ["b"], A: ["a"] } },
   } }, previous, true]);
+  // A declared rename (B is now C, "c" added as a spelling) is the same rules;
+  // the same change undeclared, or with any other edit beside it, is not.
+  const rules = (canonical, renamed) => ({ ...current, methodology: { aliases: { canonical, affiliations: {}, ...(renamed ? { renamed } : {}) } } });
+  const before = { ...rules({ A: ["a"], B: ["b", "b ide"] }), run_date: "2026-09-01" };
+  const renamed = { B: "C" };
+  cases.push([rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), before, true],
+    [{ ...rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), run_date: "2026-09-21" }, rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), true],
+    [rules({ A: ["a"], C: ["c", "b", "b ide"] }), before, false],
+    [rules({ A: ["a"], C: ["c", "b", "b ide", "c pro"] }, renamed), before, false],
+    [rules({ A: ["a", "a2"], C: ["c", "b", "b ide"] }, renamed), before, false]);
   const reasons = cases.map(([now, old, allowed]) => {
     const reason = comparisonReason(now, old);
     assert.equal(reason === null, allowed);
