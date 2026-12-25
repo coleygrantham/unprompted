@@ -61,8 +61,10 @@ function isRunRecord(v: unknown): v is RunRecord {
  */
 export const renames = cache(function renames(category: string): Record<string, string> {
   const file = path.join(REPO_ROOT, "aliases", `${category}.yml`);
-  if (!fs.existsSync(file)) return {};
-  return (loadYaml(fs.readFileSync(file, "utf-8")) as { renamed?: Record<string, string> } | undefined)?.renamed ?? {};
+  // No prototype: names come from URLs, and "toString" is not a renamed brand.
+  const map: Record<string, string> = Object.create(null);
+  if (!fs.existsSync(file)) return map;
+  return Object.assign(map, (loadYaml(fs.readFileSync(file, "utf-8")) as { renamed?: Record<string, string> } | undefined)?.renamed);
 });
 
 export function currentName(category: string, brand: string): string {
@@ -368,8 +370,8 @@ export function loadAffiliations(category: string, run?: RunRecord): Record<stri
 
   const out: Record<string, string[]> = {};
   for (const [brand, owner] of Object.entries(raw)) {
-    if (typeof owner === "string") out[brand] = [owner];
-    else if (Array.isArray(owner)) out[brand] = owner.filter((o) => typeof o === "string");
+    if (typeof owner === "string") out[currentName(category, brand)] = [owner];
+    else if (Array.isArray(owner)) out[currentName(category, brand)] = owner.filter((o) => typeof o === "string");
   }
   return out;
 }

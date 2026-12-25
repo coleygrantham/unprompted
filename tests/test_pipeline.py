@@ -690,6 +690,8 @@ def test_report_does_not_invent_affiliations_for_a_frozen_empty_map(tmp_path):
     assert "## Does an engine favour its own tool?" not in build_report(run, [], aliases)
     run["methodology"]["aliases"]["affiliations"] = {"Archived": "old", "Shared": ["one", "two"]}
     assert load_affiliations(tmp_path / "missing.yml", run=run) == {"Archived": ["old"], "Shared": ["one", "two"]}
+    aliases.write_text("renamed:\n  Archived: Current\n")  # an owner's brand renamed later
+    assert load_affiliations(aliases, run=run) == {"Current": ["old"], "Shared": ["one", "two"]}
 
 
 def test_every_runnable_category_has_its_alias_map():

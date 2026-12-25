@@ -3,6 +3,11 @@ async page => {
  const base = 'http://127.0.0.1:3218';
  const check = (ok, message) => { if (!ok) throw new Error(message); };
  const results = [];
+ // Links to the old name reach the new page.
+ for (const [old, now] of [['/brand/ai-coding-assistants/cursor', '/brand/ai-coding-assistants/grok-build'], ['/questions?brand=Cursor&question=q01', '/questions?brand=Grok+Build&question=q01']]) {
+  await page.goto(base + old);
+  check(page.url() === base + now, 'Old link went to ' + page.url());
+ }
  await page.goto(base + '/questions?brand=Grok+Build&question=q01');
  const filtered = await page.locator('.q-answer > p:first-of-type').allTextContents();
  const marks = await page.locator('.q-brand-highlight').allTextContents();

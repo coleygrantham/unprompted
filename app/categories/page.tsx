@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { CategoryBrowser } from "@/components/category-browser";
 import { categoriesBySector } from "@/lib/categories";
-import { latestRun, standings, consensus, consensusScore, allBrands } from "@/lib/data";
+import { latestRun, standings, consensus, consensusScore, allBrands, renames } from "@/lib/data";
 
 export function generateMetadata(): Metadata {
   const categories = categoriesBySector().flatMap(group => group.categories);
@@ -21,7 +21,7 @@ export default async function CategoriesPage({ searchParams }: {
     ...group,
     categories: group.categories.map(category => ({
       ...category,
-      keywords: [...category.keywords, ...allBrands(category.slug)],
+      keywords: [...category.keywords, ...allBrands(category.slug), ...Object.keys(renames(category.slug))],
     })),
   }));
 

@@ -201,7 +201,10 @@ test("Python and TypeScript refuse the same incompatible comparisons", { skip: !
     [{ ...rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), run_date: "2026-09-21" }, rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), true],
     [rules({ A: ["a"], C: ["c", "b", "b ide"] }), before, false],
     [rules({ A: ["a"], C: ["c", "b", "b ide", "c pro"] }, renamed), before, false],
-    [rules({ A: ["a", "a2"], C: ["c", "b", "b ide"] }, renamed), before, false]);
+    [rules({ A: ["a", "a2"], C: ["c", "b", "b ide"] }, renamed), before, false],
+    [rules({ A: ["a"], C: ["c", "b ide"] }, renamed), before, false], // old name dropped
+    [rules({ A: ["a", "b"], C: ["c", "b ide"] }, renamed), before, false], // or given to another brand
+    [rules({ A: ["a"], C: ["c", "b", "b ide"] }, renamed), { ...rules({ A: ["a"], C: ["c"], B: ["b", "b ide"] }), run_date: "2026-09-01" }, false]); // two brands merged
   const reasons = cases.map(([now, old, allowed]) => {
     const reason = comparisonReason(now, old);
     assert.equal(reason === null, allowed);

@@ -217,6 +217,13 @@ function validate(target: Target, content: string): string | null {
         owners.set(key, name);
       }
     }
+    if (spec.renamed != null) {
+      if (typeof spec.renamed !== "object" || Array.isArray(spec.renamed)) return "renamed must map an old name to its new one";
+      for (const [old, now] of Object.entries(spec.renamed as Record<string, unknown>)) {
+        if (typeof now !== "string" || !Object.hasOwn(canonical, now)) return `renamed ${old} must point to a canonical name`;
+        if (Object.hasOwn(canonical, old) || owners.get(quarantineKey(old)) !== now) return `renamed ${old} must be a spelling of ${now}, not its own brand`;
+      }
+    }
   }
 
   return null;

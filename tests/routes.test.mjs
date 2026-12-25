@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 registerHooks({ resolve(specifier, context, next) {
-  if (specifier === "next/server") specifier = "next/server.js";
+  if (specifier === "next/server" || specifier === "next/navigation") specifier += ".js";
   if (specifier.startsWith("@/")) specifier = new URL(specifier.slice(2), root).href;
   else if (specifier.startsWith(".") && context.parentURL?.startsWith(root.href)
     && !context.parentURL.includes("/node_modules/")) specifier = new URL(specifier, context.parentURL).href;
@@ -764,6 +764,9 @@ questions:
     const provider = { id: "chatgpt", label: "ChatGPT", kind: "api", role: "engine", enabled: true, env: "GITHUB_TOKEN" };
     assert.equal((await commit(request("/api/admin/commit", { target: "providers", baseline: "", content: JSON.stringify({ providers: [provider] }) }, { cookie }))).status, 400);
     assert.equal((await commit(request("/api/admin/commit", { target: "aliases", baseline: "", content: "canonical:\n  Alpha: [same]\n  Beta: [same]\n" }, { cookie }))).status, 400);
+    for (const renamed of [["Old"], { Old: null }, { Old: "Missing" }, { Old: "Alpha" }, { Beta: "Alpha" }]) {
+      assert.equal((await commit(request("/api/admin/commit", { target: "aliases", baseline: "", content: JSON.stringify({ canonical: { Alpha: ["alpha"], Beta: ["beta"] }, renamed }) }, { cookie }))).status, 400);
+    }
     for (const exclude of ["Alpha", [42], [" "]]) {
       assert.equal((await commit(request("/api/admin/commit", { target: "aliases", baseline: "", content: JSON.stringify({ canonical: { Alpha: [] }, exclude }) }, { cookie }))).status, 400);
     }
@@ -1124,13 +1127,18 @@ test("a click label with nothing usable in it is dropped, not counted as a view"
 });
 
 test("a renamed brand is one brand: one name in every week, old links resolve, answers untouched", async () => {
-  const { loadHistory, allBrands, brandBySlug, brandHistory, formerName, REPO_ROOT } = await import("../lib/data.ts");
+  const { loadHistory, allBrands, brandBySlug, brandHistory, currentName, formerName, REPO_ROOT } = await import("../lib/data.ts");
   const category = "ai-coding-assistants";
   assert.ok(allBrands(category).includes("Grok Build") && !allBrands(category).includes("Cursor"));
   assert.equal(brandBySlug(category, "cursor"), "Grok Build");
   assert.equal(brandBySlug(category, "grok-build"), "Grok Build");
   assert.equal(brandBySlug(category, "no-such-brand"), null);
   assert.equal(formerName(category, "Grok Build"), "Cursor");
+  assert.equal(currentName(category, "toString"), "toString"); // names come from URLs
+  const { GET: find } = await import("../app/find/route.ts");
+  assert.throws(() => find(new Request("https://x.invalid/find?b=cursor")), error => String(error.digest).includes("/brand/ai-coding-assistants/grok-build"));
+  const { GET: llms } = await import("../app/llms.txt/route.ts");
+  assert.match(await (await llms()).text(), /Grok Build is the new name for Cursor/);
   assert.ok(brandHistory(category, "Grok Build").every(week => week.rotation > 0), "a gap in the line");
   const joined = brandHistory(category, "Grok Build");
   assert.equal(joined[joined.findIndex(week => week.date === "2026-12-21")].breakReason, null, "the rename broke the line");

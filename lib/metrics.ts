@@ -342,11 +342,20 @@ type AliasRules = { canonical?: Record<string, string[] | null>; affiliations?: 
  */
 function underRenames(rules: AliasRules | null, renamed: Record<string, string>): unknown {
   if (!rules || !Object.keys(renamed).length) return rules;
-  const spellings = new Set(Object.entries(renamed).flat().map(n => n.toLowerCase()));
-  const rekey = <T,>(map: Record<string, T> | undefined) => Object.entries(map ?? {}).map(([name, v]) => [renamed[name] ?? name, v] as const);
+  const current = (name: string) => Object.hasOwn(renamed, name) ? renamed[name] : name;
+  const canonical = rules.canonical ?? {};
   const { renamed: _declared, ...rest } = rules;
-  return { ...rest, affiliations: Object.fromEntries(rekey(rules.affiliations)),
-    canonical: Object.fromEntries(rekey(rules.canonical).map(([name, list]) => [name, (list ?? []).filter(a => !spellings.has(a.toLowerCase()))])) };
+  return { ...rest,
+    affiliations: Object.fromEntries(Object.entries(rules.affiliations ?? {}).map(([name, owner]) => [current(name), owner])),
+    canonical: Object.fromEntries(Object.entries(canonical).map(([name, list]) => {
+      // Both names charted at once were two brands: a merge, not a rename.
+      const now = current(name) !== name && Object.hasOwn(canonical, current(name)) ? name : current(name);
+      if (!Object.values(renamed).includes(now)) return [now, list];
+      // Only the new name itself may be new; every other spelling must match.
+      const spellings = new Set([name, ...(list ?? [])].map(a => a.toLowerCase()));
+      spellings.delete(now.toLowerCase());
+      return [now, [...spellings].sort()];
+    })) };
 }
 
 export function comparisonReason(run: RunRecord, previous?: RunRecord): string | null {

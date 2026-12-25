@@ -164,9 +164,15 @@ def _under_renames(rules, renamed: dict):
     same brand, its new name added as a spelling) is not a change of rules."""
     if not renamed or not isinstance(rules, dict):
         return rules
-    spellings = {n.lower() for pair in renamed.items() for n in pair}
-    current = {renamed.get(name, name): [a for a in names or [] if a.lower() not in spellings]
-               for name, names in (rules.get("canonical") or {}).items()}
+    canonical = rules.get("canonical") or {}
+    current = {}
+    for name, names in canonical.items():
+        now = renamed.get(name, name)
+        if now != name and now in canonical:  # two brands then: a merge, not a rename
+            now = name
+        # Only the new name itself may be new; every other spelling must match.
+        current[now] = names if now not in renamed.values() else sorted(
+            {name.lower(), *(a.lower() for a in names or [])} - {now.lower()})
     owners = {renamed.get(name, name): owner for name, owner in (rules.get("affiliations") or {}).items()}
     return {**{k: v for k, v in rules.items() if k != "renamed"}, "canonical": current, "affiliations": owners}
 
@@ -309,15 +315,20 @@ def source_counts(run: dict) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 
+def _renamed(aliases_path: str | Path) -> dict[str, str]:
+    """Old display name -> current one, from a category's alias file."""
+    import yaml
+
+    path = Path(aliases_path)
+    return ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("renamed") or {}) if path.exists() else {}
+
+
 def with_current_names(run: dict, aliases_path: str | Path) -> dict:
     """`run` with brands renamed since it was stored under their current name.
 
     Only the counted names change: `answer` and `extracted` stay as recorded.
     """
-    import yaml
-
-    path = Path(aliases_path)
-    renamed = ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("renamed") or {}) if path.exists() else {}
+    renamed = _renamed(aliases_path)
     for extraction in run["extractions"] if renamed else ():
         for brand in extraction["brands"]:
             brand["name"] = renamed.get(brand["name"], brand["name"])
@@ -420,7 +431,8 @@ def load_affiliations(path: str | Path, *, run: dict | None = None) -> dict[str,
     # A recorded empty map is evidence of no affiliations, not missing history.
     data = frozen if frozen is not None else yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     raw = data.get("affiliations", {}) or {}
+    renamed = _renamed(path)
     return {
-        brand: [owner] if isinstance(owner, str) else list(owner)
+        renamed.get(brand, brand): [owner] if isinstance(owner, str) else list(owner)
         for brand, owner in raw.items()
     }
