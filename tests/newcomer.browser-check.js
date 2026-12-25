@@ -36,8 +36,8 @@ async page => {
    await e.goto(base+'/questions');
    const date=await e.locator('#evidence-date').inputValue();
    const engine=await e.locator('#evidence-engine option').nth(1).getAttribute('value');
-   const original=base+'/questions?'+new URLSearchParams({c:'ai-coding-assistants',date,engine,brand:'Cursor',question:'q01'});
-   for(const [name,removed,retained,value] of [['Show all brands','brand','engine',engine],['Show all assistants','engine','brand','Cursor']]) {
+   const original=base+'/questions?'+new URLSearchParams({c:'ai-coding-assistants',date,engine,brand:'Grok Build',question:'q01'});
+   for(const [name,removed,retained,value] of [['Show all brands','brand','engine',engine],['Show all assistants','engine','brand','Grok Build']]) {
     await e.goto(original);
     check(await e.locator('#q01 .q-answer').count()>0,'Selected question must initially have loaded evidence');
     await e.getByRole('link',{name,exact:true}).press('Enter');

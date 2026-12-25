@@ -10,7 +10,7 @@ const source = readFileSync(new URL('../app/questions/brand-highlight.tsx', impo
 const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const exports = {};
 new Function('require', 'exports', compiled)(createRequire(import.meta.url), exports);
-const render = (text, brand) => renderToStaticMarkup(createElement(exports.BrandHighlight, { text, brand }));
+const render = (text, brand, former) => renderToStaticMarkup(createElement(exports.BrandHighlight, { text, brand, former }));
 const marked = text => `<mark class="q-brand-highlight">${text}</mark>`;
 
 test('highlight preserves casing and whitespace and excludes larger words', () => {
@@ -22,6 +22,9 @@ test('brand names are literal, even with regex punctuation', () => {
  for (const brand of ['C++', 'a.b', '[tool]', 'a(b)', 'x|y', '$tool', 'a\\b']) {
   assert.equal(render(brand, brand), marked(brand));
  }
+});
+test('a renamed brand is marked under both names', () => {
+ assert.equal(render('Cursor, now Grok Build', 'Grok Build', 'Cursor'), `${marked('Cursor')}, now ${marked('Grok Build')}`);
 });
 test('raw HTML remains escaped, including inside the highlighted name', () => {
  assert.equal(render('<script>Cursor</script> & "x"', 'Cursor'), `&lt;script&gt;${marked('Cursor')}&lt;/script&gt; &amp; &quot;x&quot;`);

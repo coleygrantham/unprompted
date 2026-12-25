@@ -1,6 +1,7 @@
 import { SectionLink } from "@/components/contact";
 import type { Metadata } from "next";
 
+import { RenameNote } from "@/components/rename-note";
 import { CATEGORIES, DEFAULT_CATEGORY, getCategory } from "@/lib/categories";
 import {
   categoryLabel,
@@ -152,6 +153,7 @@ export default async function ConsensusPage({
             </ul>
           </details>
 
+          <RenameNote category={category} brands={rows.flatMap((row) => row.picks.flatMap((pick) => pick.brand ?? []))} />
           <p className="table-scroll-note">Scroll sideways to compare assistants. The question stays in view.</p>
           <div className="panel cns reveal" role="table" aria-label="Assistant picks by question" tabIndex={0}>
             <div

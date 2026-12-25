@@ -21,6 +21,7 @@ import {
   boardTakeaways,
   theSnub,
   allBrands,
+  renames,
 } from "@/lib/data";
 import { LiveBoard } from "@/components/board-live";
 import { Freshness, ShareRow } from "@/components/freshness";
@@ -28,6 +29,7 @@ import { Subscribe } from "@/components/subscribe";
 import { CATEGORIES } from "@/lib/categories";
 import { inSentence } from "@/lib/shared";
 import { loadProviders } from "@/lib/providers";
+import { RenameNote } from "@/components/rename-note";
 import { AwaitingFirstRun, HowToRead, Insights, Kpi, LeaderBars, StatusBar, TopPicks, brandHref } from "@/components/ui";
 import { DotField, Spotlight } from "@/components/motion";
 
@@ -94,7 +96,7 @@ export default function Home() {
   const picks = run ? topPickByEngine(run) : [];
   // Every brand ever charted, for the finder's suggestions, and each board's
   // current leader as the placeholder's real examples.
-  const finderBrands = [...new Set(CATEGORIES.flatMap((c) => allBrands(c.slug)))].sort((a, b) => a.localeCompare(b));
+  const finderBrands = [...new Set(CATEGORIES.flatMap((c) => [...allBrands(c.slug), ...Object.keys(renames(c.slug))]))].sort((a, b) => a.localeCompare(b));
   const leaders = CATEGORIES.map((c) => latestRun(c.slug))
     .filter((r) => r !== null)
     .map((r) => standings(r!)[0]?.brand)
@@ -295,6 +297,7 @@ export default function Home() {
             <p className="cmp-note">{comparisonNote ?? <>Change is measured against <Link href={`/chart/${CATEGORY}/${older!.run_date}`}>{baselineDate}</Link>.</>}</p>
             <Insights board={board} />
             <HowToRead runsPerQuestion={run.runs_per_question} />
+            <RenameNote category={CATEGORY} brands={board.map((b) => b.brand)} />
             <LiveBoard
               questions={questionsInBoardOrder}
               denominators={answeredPerQuestion(run)}

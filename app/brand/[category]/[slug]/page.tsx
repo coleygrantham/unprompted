@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import { loadProviders } from "@/lib/providers";
@@ -8,6 +8,7 @@ import { inSentence } from "@/lib/shared";
 import {
   categoryLabel,
   allBrands,
+  brandBySlug,
   brandHistory,
   answeredPerQuestion,
   brandByEngine,
@@ -17,10 +18,12 @@ import {
   latestRun,
   loadQuestionText,
   loadHistory,
+  nameWithFormer,
   questionOrder,
   slugify,
   standings,
 } from "@/lib/data";
+import { RenameNote } from "@/components/rename-note";
 import { ShareRow } from "@/components/freshness";
 import { Kpi, LeaderBars, StatusBar, ToneBar, TrimTop, brandHref } from "@/components/ui";
 
@@ -38,31 +41,28 @@ export function generateStaticParams() {
   );
 }
 
-function resolve(category: string, slug: string): string | null {
-  return allBrands(category).find((b) => slugify(b) === slug) ?? null;
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ category: string; slug: string }>;
 }): Promise<Metadata> {
   const { category, slug } = await params;
-  const brand = resolve(category, slug);
+  const brand = brandBySlug(category, slug);
   if (!brand) return { title: "Unknown brand" };
 
   const run = latestRun(category);
   const row = run ? standings(run).find((s) => s.brand === brand) : null;
 
   const description = row
-      ? `${brand} was mentioned in ${row.named} of ${row.totalRuns} AI answers about ${inSentence(categoryLabel(category))}, measured on ${run!.measured_on || run!.run_date}, and named first in ${Math.round(row.firstShare * 100)}% of them.`
-      : `Tracking how often AI assistants mention ${brand}.`;
-  const url = `/brand/${category}/${slug}`;
+      ? `${nameWithFormer(category, brand)} was mentioned in ${row.named} of ${row.totalRuns} AI answers about ${inSentence(categoryLabel(category))}, measured on ${run!.measured_on || run!.run_date}, and named first in ${Math.round(row.firstShare * 100)}% of them.`
+      : `Tracking how often AI assistants mention ${nameWithFormer(category, brand)}.`;
+  const url = brandHref(category, brand);
+  const title = `${nameWithFormer(category, brand)} in AI answers`;
   return {
-    title: `${brand} in AI answers`,
+    title,
     description,
     alternates: { canonical: url },
-    openGraph: { title: `${brand} in AI answers`, description, url, type: "article", siteName: "Unprompted" },
+    openGraph: { title, description, url, type: "article", siteName: "Unprompted" },
   };
 }
 
@@ -73,8 +73,10 @@ export default async function BrandPage({
 }) {
   const { category, slug } = await params;
   if (!getCategory(category)) notFound();
-  const brand = resolve(category, slug);
+  const brand = brandBySlug(category, slug);
   if (!brand) notFound();
+  // A renamed brand's old address leads to its current page.
+  if (slugify(brand) !== slug) permanentRedirect(brandHref(category, brand));
 
   const run = latestRun(category);
   const history = brandHistory(category, brand);
@@ -126,6 +128,7 @@ export default async function BrandPage({
         <span aria-current="page">{brand}</span>
       </nav>
       <h1 className="display page-title rise">{brand}</h1>
+      <RenameNote category={category} brands={[brand]} />
 
       {/* Answer-first. The complete answer sits in the first sentence so it can
           be lifted whole. */}

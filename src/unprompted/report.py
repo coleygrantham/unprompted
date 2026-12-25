@@ -20,6 +20,7 @@ from .aggregate import (
     comparison_reason,
     load_affiliations,
     load_history,
+    with_current_names,
     movement,
     self_preference,
     source_counts,
@@ -169,7 +170,7 @@ def write_report(run: dict, root: Path) -> Path:
         raise ValueError("held records cannot produce a published report")
     history = load_history(root / "data" / "runs", run["category"])
     aliases = root / "aliases" / f"{run['category']}.yml"
-    text = build_report(run, history, aliases)
+    text = build_report(with_current_names(run, aliases), history, aliases)
 
     out_dir = root / "reports" / run["run_date"]
     out_dir.mkdir(parents=True, exist_ok=True)

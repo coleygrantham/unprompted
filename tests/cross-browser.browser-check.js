@@ -57,10 +57,10 @@ async page => {
   await page.waitForURL('**/categories?q=Cursor');
   check(await page.locator('.cat-card').count() > 0, 'Submitted category search lost results');
   await page.goto(base + '/compare', { waitUntil: 'networkidle' });
-  await page.locator('#cmp-a').selectOption('cursor');
-  await page.locator('#cmp-b').selectOption('cursor');
+  await page.locator('#cmp-a').selectOption('grok-build');
+  await page.locator('#cmp-b').selectOption('grok-build');
   await page.getByRole('button', { name: 'Compare brands', exact: true }).click();
-  await page.waitForURL('**/compare?**a=cursor&b=cursor');
+  await page.waitForURL('**/compare?**a=grok-build&b=grok-build');
   check((await page.locator('.cmp-verdict').innerText()).includes('Both selections'), 'Compare form lost selections');
   await page.goto(base + '/questions?question=q01', { waitUntil: 'networkidle' });
   await page.locator('#evidence-engine').selectOption('chatgpt');

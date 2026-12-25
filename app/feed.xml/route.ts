@@ -5,6 +5,7 @@ import {
   categoryLabel,
   comparisonReason,
   loadHistory,
+  nameWithFormer,
   movement,
   standings,
   theSnub,
@@ -64,7 +65,7 @@ export function GET() {
         .slice(0, 8)
         .map(
           (b, n) =>
-            `<li>${n + 1}. <strong>${esc(b.brand)}</strong>: mentioned in ${b.named} of ${b.totalRuns} answers, named first in ${Math.round(b.firstShare * 100)}%</li>`,
+            `<li>${n + 1}. <strong>${esc(nameWithFormer(run.category, b.brand))}</strong>: mentioned in ${b.named} of ${b.totalRuns} answers, named first in ${Math.round(b.firstShare * 100)}%</li>`,
         )
         .join("");
 

@@ -159,6 +159,24 @@ def margin_of_error(p: float, n: int) -> float:
     return round(1.96 * math.sqrt(p * (1 - p) / n) * 100, 1)
 
 
+def _under_renames(rules, renamed: dict):
+    """Alias rules with declared renames applied, so that a rename alone (the
+    same brand, its new name added as a spelling) is not a change of rules."""
+    if not renamed or not isinstance(rules, dict):
+        return rules
+    canonical = rules.get("canonical") or {}
+    current = {}
+    for name, names in canonical.items():
+        now = renamed.get(name, name)
+        if now != name and now in canonical:  # two brands then: a merge, not a rename
+            now = name
+        # Only the new name itself may be new; every other spelling must match.
+        current[now] = names if now not in renamed.values() else sorted(
+            {name.lower(), *(a.lower() for a in names or [])} - {now.lower()})
+    owners = {renamed.get(name, name): owner for name, owner in (rules.get("affiliations") or {}).items()}
+    return {**{k: v for k, v in rules.items() if k != "renamed"}, "canonical": current, "affiliations": owners}
+
+
 def comparison_reason(run: dict, previous: dict | None) -> str | None:
     """Why movement cannot be compared; None means the recorded methods match.
 
@@ -187,6 +205,9 @@ def comparison_reason(run: dict, previous: dict | None) -> str | None:
     if not questions[0] or questions[0] != questions[1]:
         return "The set of questions with recorded answers changed, so no change is shown."
     snapshots = [r.get("methodology", {}) for r in (run, previous)]
+    if all("aliases" in s for s in snapshots):
+        renamed = {k: v for s in reversed(snapshots) for k, v in ((s["aliases"] or {}).get("renamed") or {}).items()}
+        snapshots = [{**s, "aliases": _under_renames(s["aliases"], renamed)} for s in snapshots]
     for key in ("questions", "engines", "system_prompt", "extraction_prompt", "extractor", "aliases"):
         if all(key in s for s in snapshots) and snapshots[0][key] != snapshots[1][key]:
             return "The way answers were collected or counted changed, so no change is shown."
@@ -294,13 +315,34 @@ def source_counts(run: dict) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 
+def _renamed(aliases_path: str | Path) -> dict[str, str]:
+    """Old display name -> current one, from a category's alias file."""
+    import yaml
+
+    path = Path(aliases_path)
+    return ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("renamed") or {}) if path.exists() else {}
+
+
+def with_current_names(run: dict, aliases_path: str | Path) -> dict:
+    """`run` with brands renamed since it was stored under their current name.
+
+    Only the counted names change: `answer` and `extracted` stay as recorded.
+    """
+    renamed = _renamed(aliases_path)
+    for extraction in run["extractions"] if renamed else ():
+        for brand in extraction["brands"]:
+            brand["name"] = renamed.get(brand["name"], brand["name"])
+    return run
+
+
 def load_history(runs_dir: str | Path, category: str) -> list[dict]:
-    """Every run for a category, oldest first."""
+    """Every run for a category, oldest first, under today's brand names."""
     root = Path(runs_dir)
     if not root.exists():
         return []
     files = sorted(root.glob(f"*/{category}.json"))
-    readings = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    aliases = root.parent.parent / "aliases" / f"{category}.yml"
+    readings = [with_current_names(json.loads(f.read_text(encoding="utf-8")), aliases) for f in files]
     by_measurement = {r.get("measured_on") or r["run_date"]: r for r in readings}
     return [by_measurement[day] for day in sorted(by_measurement)]
 
@@ -389,7 +431,8 @@ def load_affiliations(path: str | Path, *, run: dict | None = None) -> dict[str,
     # A recorded empty map is evidence of no affiliations, not missing history.
     data = frozen if frozen is not None else yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     raw = data.get("affiliations", {}) or {}
+    renamed = _renamed(path)
     return {
-        brand: [owner] if isinstance(owner, str) else list(owner)
+        renamed.get(brand, brand): [owner] if isinstance(owner, str) else list(owner)
         for brand, owner in raw.items()
     }

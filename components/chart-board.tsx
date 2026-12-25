@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LiveBoard } from "@/components/board-live";
 import { Freshness, ShareRow } from "@/components/freshness";
 import { Subscribe } from "@/components/subscribe";
+import { RenameNote } from "@/components/rename-note";
 import { AwaitingFirstRun, HowToRead, Insights, Kpi, LeaderBars, StatusBar, TopPicks, TrimTop, brandHref } from "@/components/ui";
 import type { Category, Sector } from "@/lib/categories";
 import { loadProviders } from "@/lib/providers";
@@ -219,6 +220,7 @@ export function ChartBoard({
       {!run.methodology?.questions && <p className="cmp-note">Older results: the questions are shown in today&rsquo;s wording, because the wording used back then was not saved.</p>}
       <p className="cmp-note">{comparisonNote ?? <>Change is measured against <Link href={`/chart/${category.slug}/${older!.run_date}`}>{baselineDate}</Link>.</>}</p>
       <HowToRead runsPerQuestion={run.runs_per_question} />
+      <RenameNote category={category.slug} brands={board.map((b) => b.brand)} />
 
       <LiveBoard
         evidenceUrl={`/questions?c=${category.slug}&date=${run.run_date}`}

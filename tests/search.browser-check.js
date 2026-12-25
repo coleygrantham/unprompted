@@ -3,9 +3,9 @@ async page => {
  const check = (ok, message) => { if (!ok) throw new Error(message); };
  const base = 'http://127.0.0.1:3218';
  const routes = [
-  '/compare', '/compare?a=cursor&b=cursor', '/compare?c=ai-writing-tools&a=grammarly&b=claude',
+  '/compare', '/compare?a=grok-build&b=grok-build', '/compare?c=ai-writing-tools&a=grammarly&b=claude',
   '/consensus', '/consensus?c=ai-image-generators',
-  '/questions', '/questions?brand=Cursor&question=q01',
+  '/questions', '/questions?brand=Grok+Build&question=q01',
   '/categories', '/methodology'
  ];
  const results=[];
@@ -44,8 +44,8 @@ async page => {
    const finding=(await page.locator('h1').textContent()).match(/\d+ of \d+/)?.[0];
    check(finding && metadata.description.includes(finding), 'Consensus description must match visible finding');
   }
-  if(route.includes('brand=Cursor')) {
-   check(new URL(metadata.canonical).searchParams.get('brand')==='Cursor' && new URL(metadata.canonical).searchParams.get('question')==='q01', 'Evidence canonical must preserve filters and question');
+  if(route.includes('brand=Grok+Build')) {
+   check(new URL(metadata.canonical).searchParams.get('brand')==='Grok Build' && new URL(metadata.canonical).searchParams.get('question')==='q01', 'Evidence canonical must preserve filters and question');
    check(metadata.description.startsWith(String(await page.locator('.q-attempt').count())+' answers'), 'Evidence description must match filtered count');
   }
   if(!route.startsWith('/methodology')) {

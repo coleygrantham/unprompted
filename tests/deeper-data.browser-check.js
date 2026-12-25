@@ -5,7 +5,7 @@ async page => {
  const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
  const context=await page.context().browser().newContext({javaScriptEnabled:false,viewport:{width:390,height:900},reducedMotion:'reduce'});
  const e=await context.newPage();
- const routes=['/compare','/compare?a=aider&b=cursor','/compare?a=cline&b=playcode-ai','/compare?a=cursor&b=cursor','/compare?c=ai-writing-tools','/compare?c=ai-image-generators'];
+ const routes=['/compare','/compare?a=aider&b=grok-build','/compare?a=cline&b=playcode-ai','/compare?a=grok-build&b=grok-build','/compare?c=ai-writing-tools','/compare?c=ai-image-generators'];
  const results=[];
  try {
   for(const route of routes) {
@@ -14,9 +14,9 @@ async page => {
    const table=await e.locator('.cmp-assistants tbody tr').evaluateAll(nodes=>nodes.map(n=>({engine:n.dataset.engine,label:n.querySelector('th').textContent,counts:[...n.querySelectorAll('.cmp-assistant-count')].map(c=>c.textContent.match(/^(\d+)\/(\d+)/).slice(1).map(Number)),shares:[...n.querySelectorAll('.cmp-assistant-share')].map(c=>parseInt(c.textContent))})));
    const verdict=await e.locator('.cmp-verdict').innerText();
    if(route==='/compare') check(verdict.includes('does not establish a clear first-pick lead'),'Current 153 vs 135 out of 450 must not imply a clear lead');
-   if(route.includes('a=aider&b=cursor')) check(verdict.includes('Cursor has a clear first-pick lead'),'Reversed pair must use the larger count first');
+   if(route.includes('a=aider&b=grok-build')) check(verdict.includes('Grok Build has a clear first-pick lead'),'Reversed pair must use the larger count first');
    if(route.includes('a=cline&b=playcode')) check(verdict.includes('Neither has a first-pick lead'),'Equal zero first picks must not imply a winner');
-   if(route.includes('a=cursor&b=cursor')) check(verdict.includes('Both selections show Cursor'),'Identical brands are not independent choices');
+   if(route.includes('a=grok-build&b=grok-build')) check(verdict.includes('Both selections show Grok Build'),'Identical brands are not independent choices');
    check(await e.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Assistant table must fit phone width');
    await e.getByRole('link',{name:'Read the recorded answers',exact:true}).press('Enter');
    const expected=await e.locator('.q-engine-group').evaluateAll((groups,brands)=>{

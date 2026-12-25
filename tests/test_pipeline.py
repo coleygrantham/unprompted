@@ -690,6 +690,8 @@ def test_report_does_not_invent_affiliations_for_a_frozen_empty_map(tmp_path):
     assert "## Does an engine favour its own tool?" not in build_report(run, [], aliases)
     run["methodology"]["aliases"]["affiliations"] = {"Archived": "old", "Shared": ["one", "two"]}
     assert load_affiliations(tmp_path / "missing.yml", run=run) == {"Archived": ["old"], "Shared": ["one", "two"]}
+    aliases.write_text("renamed:\n  Archived: Current\n")  # an owner's brand renamed later
+    assert load_affiliations(aliases, run=run) == {"Current": ["old"], "Shared": ["one", "two"]}
 
 
 def test_every_runnable_category_has_its_alias_map():
@@ -3062,3 +3064,21 @@ def test_free_readiness_at_monday_noon_checks_today_without_paid_probes(monkeypa
     assert kwargs['timeout'] == 300 + rd.WRAPPER_GRACE_SECONDS
     assert kwargs['timeout'] + rd.NOTIFY_MARGIN_SECONDS < rd.task_limit_seconds(paid=False)
     assert delivered == [('2026-11-02', ['checkout needs attention'], [], 'Mid-week check')]
+
+
+def test_a_renamed_brand_is_read_under_its_current_name_everywhere():
+    import yaml
+    from unprompted.aggregate import brand_week, load_history
+    from unprompted.normalize import AliasMap
+    root = Path(__file__).resolve().parents[1]
+    for path in (root / "aliases").glob("*.yml"):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        aliases = AliasMap(spec["canonical"], spec.get("exclude"))
+        for old, new in (spec.get("renamed") or {}).items():
+            assert old not in spec["canonical"] and new in spec["canonical"]
+            assert aliases.resolve(old) == aliases.resolve(new) == new  # both names count
+    history = load_history(root / "data" / "runs", "ai-coding-assistants")
+    for run in history:
+        names = {b.brand for b in brand_week(run)}
+        assert "Grok Build" in names and "Cursor" not in names, run["run_date"]
+    assert any("Cursor" in (e.get("answer") or "") for e in history[0]["extractions"])  # as recorded

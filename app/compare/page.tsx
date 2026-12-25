@@ -8,16 +8,19 @@ import {
   answered,
   brandByEngine,
   leadIsClear,
+  brandBySlug,
   brandHistory,
   brandTone,
   categoryLabel,
   latestRun,
+  nameWithFormer,
   loadQuestionText,
   questionOrder,
   slugify,
   standings,
   type BrandStanding,
 } from "@/lib/data";
+import { RenameNote } from "@/components/rename-note";
 import { AwaitingFirstRun, Kpi, ToneBar, TrimTop, brandHref } from "@/components/ui";
 import { loadProviders } from "@/lib/providers";
 import { inSentence } from "@/lib/shared";
@@ -53,7 +56,7 @@ function resolve(params: Params) {
   const defaults = [...leaders, ...brands.filter((b) => !leaders.includes(b))];
 
   const pick = (want: string | undefined, fallback: number) =>
-    (want ? brands.find((x) => slugify(x) === slugify(want)) : null) ??
+    (want ? brandBySlug(category, slugify(want)) : null) ??
     defaults[Math.min(fallback, Math.max(defaults.length - 1, 0))];
 
   return { category, brands, run, left: pick(params.a, 0), right: pick(params.b, 1) };
@@ -134,6 +137,8 @@ export default async function ComparePage({
         <Verdict left={L.row} right={R.row} leftName={L.brand} rightName={R.brand} total={total} />{" "}
         {categoryLabel(category)}, measured on {run.measured_on || run.run_date}.
       </p>
+
+      <RenameNote category={category} brands={[L.brand, R.brand]} />
 
       <Picker category={category} brands={brands} left={L.brand} right={R.brand} />
       <nav className="cmp-presets" aria-label="Suggested comparisons">
@@ -360,7 +365,7 @@ function Picker({
       <select id="cmp-a" name="a" defaultValue={slugify(left)} className="select">
         {brands.map((b) => (
           <option key={b} value={slugify(b)}>
-            {b}
+            {nameWithFormer(category, b)}
           </option>
         ))}
       </select>
@@ -373,7 +378,7 @@ function Picker({
       <select id="cmp-b" name="b" defaultValue={slugify(right)} className="select">
         {brands.map((b) => (
           <option key={b} value={slugify(b)}>
-            {b}
+            {nameWithFormer(category, b)}
           </option>
         ))}
       </select>
