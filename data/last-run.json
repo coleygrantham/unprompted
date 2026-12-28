@@ -1,29 +1,29 @@
 {
-  "at": "2026-12-21T18:47:30+00:00",
+  "at": "2026-12-28T18:53:49+00:00",
   "categories": {
     "ai-coding-assistants": {
-      "dollars": 18.44,
-      "minutes": 16.3,
+      "dollars": 18.25,
+      "minutes": 15.4,
       "outcome": "held",
       "reasons": [
-        "1 unrecognised brand name(s) appeared in at least 2% of runs and need a decision: Grok Build"
+        "1 unrecognised brand name(s) appeared in at least 2% of runs and need a decision: v0"
       ]
     },
     "ai-image-generators": {
-      "dollars": 16.71,
-      "minutes": 15.5,
+      "dollars": 17.6,
+      "minutes": 25.2,
       "outcome": "passed",
       "reasons": []
     },
     "ai-writing-tools": {
-      "dollars": 14.36,
-      "minutes": 15.6,
+      "dollars": 14.12,
+      "minutes": 13.1,
       "outcome": "passed",
       "reasons": []
     }
   },
-  "detail": "ai-coding-assistants: held \u2014 1 unrecognised brand name(s) appeared in at least 2% of runs and need a decision: Grok Build\nai-image-generators: passed local publication checks\nai-writing-tools: passed local publication checks\nCommit and push follow; deployment is not verified.",
+  "detail": "ai-coding-assistants: held \u2014 1 unrecognised brand name(s) appeared in at least 2% of runs and need a decision: v0\nai-image-generators: passed local publication checks\nai-writing-tools: passed local publication checks\nCommit and push follow; deployment is not verified.",
   "exit_code": 2,
-  "run_date": "2026-12-21",
+  "run_date": "2026-12-28",
   "status": "held"
 }
